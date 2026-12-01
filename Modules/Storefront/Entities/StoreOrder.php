@@ -28,4 +28,11 @@ class StoreOrder extends Model
     protected $guarded = ['id'];
     protected $casts = ['customer' => 'array', 'items' => 'array', 'verified_at' => 'datetime', 'sale_deleted_at' => 'datetime'];
     protected $hidden = ['customer', 'notes', 'checkout_key', 'authorization_url'];
+
+    public function transaction() { return $this->belongsTo(\App\Transaction::class); }
+
+    public function requiresConfirmation(): bool
+    {
+        return $this->transaction && $this->transaction->type === 'sales_order';
+    }
 }

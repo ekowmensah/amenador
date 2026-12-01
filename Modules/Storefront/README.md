@@ -1,4 +1,4 @@
-# Storefront module 1.4.1
+# Storefront module 1.5.0
 
 A standalone customer shop and checkout inside the POS. It reads POS products,
 variations, product images, default selling prices and location stock directly.
@@ -13,10 +13,31 @@ without the host's public-layout customization.
 
 ## Sales and customer tracking
 
+New public checkouts enter the native POS as **Sales Order / Ordered**, rather
+than final sales. Cash orders are Due; Paystack orders are created after verified
+payment and retain one payment/deposit on the ordered transaction. Neither flow
+deducts stock or counts toward final sales until staff confirm the order.
+
+In **Storefront > Customer orders**, authorized sales staff click **Confirm sale**.
+Confirmation checks the business/location, original quoted items/totals and current
+stock, then converts that same transaction to a final sale. It retains payment IDs,
+tracking code and customer details, stores the original sales-order number in
+`ref_no`, issues a final invoice number, maps purchase stock and starts Preparing.
+Repeated confirmation is safe. Failed confirmation rolls back the invoice and
+stock together; paid orders remain paid and awaiting confirmation.
+
+Use this confirmation action for storefront orders, rather than the host's partial
+sales-order allocation form. Native partial allocation is blocked for these
+orders to avoid duplicate invoices or payments. Preparation/dispatch is blocked
+until confirmation. Staff need storefront access, sale-creation permission and
+access to the order's location. Unconfirmed orders may be cancelled without stock
+changes. Existing final sales from older releases remain final; this update does
+not undo historical sales, payments or stock deductions.
+
 Storefront sales display their tracking code, pickup/delivery type, order progress
 and pay-on-collection label under the invoice number. Clicking the code opens
 the existing sale details. Use the normal sales shipping editor: Ordered maps to
-Received, Packed to Ready, Shipped to Out for delivery (Ready for pickup), and
+Ordered, Packed to Ready, Shipped to Out for delivery (Ready for pickup), and
 Delivered to Completed. Storefront progress changes also update the sale;
 Preparing maps to Ordered while retaining Preparing on customer tracking.
 
@@ -46,6 +67,9 @@ module was disabled. Pending orders with no sale yet remain active.
 - An UltimatePOS-compatible host with Laravel 9, PHP 8+, the existing `App` POS
   models/utilities, and `nwidart/laravel-modules` 9.
 - MySQL/InnoDB for production row locking and transactions.
+- This POS release deletes unconfirmed sales orders without restoring stock that
+  was never deducted. On older hosts with that stock-restoration bug, the module
+  blocks the unsafe deletion path; cancel the unconfirmed order instead.
 - An active business location with products assigned to it and correctly mapped
   opening/purchase stock. Single and variable products are supported. Combos,
   modifiers, bundles, custom price groups and loyalty-account redemption are not
@@ -71,7 +95,7 @@ disabling the module removes the promotion. No host template edits are required.
 
 ## Install on another system
 
-1. In **Module Management**, upload `Storefront-1.4.1.zip`. This POS release's
+1. In **Module Management**, upload `Storefront-1.5.0.zip`. This POS release's
    uploader extracts and enables the module and clears cached routes automatically.
 2. Click **Install**, then **Install / update Storefront**. The web installer runs
    only this module's migrations and creates settings for the logged-in business.
@@ -207,17 +231,16 @@ Existing installations update by replacing the module files and running
   the customer to review the new amount before ordering.
 - Checkout is tied to the guest session and a unique checkout key. Retries reuse the
   existing order rather than creating duplicates. Cart changes start a new checkout.
-- Pay-on-pickup/delivery orders immediately create final **unpaid** direct sales in
-  the POS, including stock deduction and FIFO/LIFO purchase-line mapping. Collect
-  payment through the normal POS payment screen. The module's payment-status hook
-  updates the customer order when the POS records full payment.
+- Pay-on-pickup/delivery orders immediately create **Ordered, unpaid sales orders**.
+  Confirm the order in Storefront to create the final sale and deduct stock. Collect
+  payment through the normal POS payment screen; full payment updates customer tracking.
 - Online orders create a pending storefront record first. Stock is not reserved
-  while a customer is away paying. Verified payment creates one paid POS sale and
-  one card payment line, with the Paystack reference in its note/transaction number.
-- Stock is rechecked under a database lock at acceptance. If stock, currency or POS
-  accounting prevents creation after payment, verified funds remain recorded in a
+  while a customer is away paying or waiting for staff confirmation. Verified payment
+  creates one Ordered sales order and one card payment line with the Paystack reference.
+- Stock is rechecked and locked at staff confirmation. If currency or POS
+  accounting prevents order creation after payment, verified funds remain recorded in a
   **Paid review** order. Staff see it under Storefront > Customer orders and can retry
-  POS sale creation after resolving the issue, or use their normal refund workflow.
+  POS order creation after resolving the issue, or use their normal refund workflow.
   The customer is explicitly told not to pay again. Duplicate callbacks/webhooks do
   not duplicate stock deduction or payments.
 - Customer order URLs contain an unguessable bearer token. They are private receipts;
@@ -249,5 +272,5 @@ The browser smoke test uses this workspace's existing Playwright dependency and
 Chromium installation. It tests the page and checkout without submitting an order.
 Adapt its development host/browser paths if running elsewhere.
 
-The build command produces `storage/app/module-packages/Storefront-1.4.1.zip` with
+The build command produces `storage/app/module-packages/Storefront-1.5.0.zip` with
 portable ZIP entry paths and no `.env`, database dumps, customer files or credentials.

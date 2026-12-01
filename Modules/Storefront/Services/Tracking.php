@@ -25,7 +25,7 @@ class Tracking
     {
         app(SaleSync::class)->refreshDeletion($order);
         $delivery = $order->fulfilment === 'delivery';
-        $labels = ['received' => 'Order received', 'preparing' => 'Preparing your order',
+        $labels = ['received' => 'Ordered', 'preparing' => 'Preparing your order',
             'ready' => $delivery ? 'Ready for dispatch' : 'Ready for pickup'];
         if ($delivery) { $labels['out_for_delivery'] = 'Out for delivery'; }
         $labels['completed'] = $delivery ? 'Delivered' : 'Collected';
@@ -39,6 +39,7 @@ class Tracking
         }
         $heading = $labels[$order->fulfilment_status] ?? 'Order received';
         $description = $delivery ? 'We’ll update this page as your order is prepared and sent out.' : 'We’ll update this page when your order is ready to collect.';
+        if ($order->requiresConfirmation()) { $description = 'Your order is awaiting confirmation by the store. We will update this page when preparation starts.'; }
         if ($order->status === 'awaiting_payment') {
             $heading = 'Awaiting payment';
             $description = 'Complete payment from your order details to send the order to the store.';

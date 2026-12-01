@@ -4855,7 +4855,7 @@ class TransactionUtil extends Util
             $this->activityLog($transaction, $log_type, null, $log_properities);
 
             //If status is draft direct delete transaction
-            if ($transaction->status == 'draft') {
+            if ($transaction->status == 'draft' || $transaction->type == 'sales_order') {
                 foreach ($transaction->sell_lines as $sell_line) {
                     $this->updateSalesOrderLine($sell_line->so_line_id, 0, $sell_line->quantity);
                 }
@@ -4865,6 +4865,9 @@ class TransactionUtil extends Util
                 }
 
                 $transaction->delete();
+                if ($transaction->type == 'sales_order') {
+                    foreach ($transaction->payment_lines as $payment) { event(new TransactionPaymentDeleted($payment)); }
+                }
             } else {
                 $business = Business::findOrFail($business_id);
                 $transaction_payments = $transaction->payment_lines;

@@ -16,6 +16,9 @@ class StorefrontServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(\Modules\Storefront\Http\Middleware\HostIntegration::class);
+        \App\Transaction::creating(function ($sale) { app(\Modules\Storefront\Services\OrderWorkflow::class)->creating($sale); });
+        \App\Transaction::updating(function ($sale) { app(\Modules\Storefront\Services\OrderWorkflow::class)->updating($sale); });
+        \App\Transaction::deleting(function ($sale) { app(\Modules\Storefront\Services\OrderWorkflow::class)->deleting($sale); });
         \App\Transaction::updated(function ($sale) {
             app(\Modules\Storefront\Services\SaleSync::class)->fromSale($sale);
         });
@@ -25,6 +28,7 @@ class StorefrontServiceProvider extends ServiceProvider
         \Modules\Storefront\Entities\StoreOrder::updated(function ($order) {
             app(\Modules\Storefront\Services\SaleSync::class)->fromOrder($order);
         });
+        \Modules\Storefront\Entities\StoreOrder::updating(function ($order) { app(\Modules\Storefront\Services\OrderWorkflow::class)->updatingOrder($order); });
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'storefront');
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');

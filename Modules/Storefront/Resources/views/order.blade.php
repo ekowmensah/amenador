@@ -7,10 +7,11 @@
     <header class="sf-checkout-header"><a href="{{ route('storefront.index', $store) }}">{{ $store->name }}</a><span>Your order</span></header>
     @if(session('payment_error'))<div class="sf-alert" role="alert">{{ session('payment_error') }}</div>@endif
     <section class="sf-receipt-status">
-        <span class="pcp-eyebrow">{{ strtoupper(str_replace('_', ' ', $order->fulfilment_status)) }}</span>
-        @if($order->sale_deleted_at)<h1>Your order has been cancelled.</h1><p>The store has removed the linked sale. Please contact the store about any payment or refund. Do not make another payment for this order.</p>
+        <span class="pcp-eyebrow">{{ $order->fulfilment_status === 'received' ? 'ORDERED' : strtoupper(str_replace('_', ' ', $order->fulfilment_status)) }}</span>
+        @if($order->sale_deleted_at || $order->fulfilment_status === 'cancelled')<h1>Your order has been cancelled.</h1><p>The store has cancelled this order. Please contact the store about any payment or refund. Do not make another payment for this order.</p>
+        @elseif($order->status === 'paid' && $order->requiresConfirmation())<h1>Payment received. Your order is placed.</h1><p>Your order is awaiting confirmation by the store. Track this page for preparation updates.</p>
         @elseif($order->status === 'paid')<h1>Payment received. Thank you!</h1><p>Your order is in the system and the store can begin preparing it.</p>
-        @elseif($order->status === 'placed')<h1>You’re all set.</h1><p>Your order has been placed. Payment is due when you {{ $order->fulfilment === 'delivery' ? 'receive your delivery' : 'collect it from the store' }}.</p>
+        @elseif($order->status === 'placed')<h1>Your order has been placed.</h1><p>{{ $order->requiresConfirmation() ? 'The store will confirm your order before preparation. ' : '' }}Payment is due when you {{ $order->fulfilment === 'delivery' ? 'receive your delivery' : 'collect it from the store' }}.</p>
         @elseif($order->status === 'paid_review')<h1>Payment received. We’re checking your order.</h1><p>The store needs to confirm stock or complete processing. Please contact us with the reference below. Do not make another payment for this order.</p>
         @else<h1>Your order is saved.</h1><p>Complete payment to send your order to the store. Availability will be checked again after payment.</p>@endif
         <span class="sf-receipt-reference">{{ $order->reference }}</span>

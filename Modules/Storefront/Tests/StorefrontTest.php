@@ -43,6 +43,7 @@ class StorefrontTest extends TestCase
         });
         Schema::create('transactions', function (Blueprint $table) {
             $table->increments('id'); $table->integer('business_id'); $table->string('source')->nullable();
+            $table->string('type')->default('sell'); $table->string('status')->default('final'); $table->text('sales_order_ids')->nullable();
             $table->string('shipping_status')->nullable(); $table->string('payment_status')->default('due'); $table->timestamps();
         });
         Schema::create('system', function (Blueprint $table) {
@@ -621,5 +622,110 @@ class StorefrontTest extends TestCase
         $this->assertSame('cancelled', $missing->fresh()->fulfilment_status);
         $this->assertNull($valid->fresh()->sale_deleted_at);
         $this->assertNull($pending->fresh()->sale_deleted_at);
+    }
+
+    public function test_ordered_sales_order_keeps_payment_separate_and_blocks_shipping_until_confirmation(): void
+    {
+        $order = $this->order();
+        $sale = \App\Transaction::create(['business_id' => $order->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered', 'shipping_status' => 'ordered', 'payment_status' => 'paid']);
+        $order->update(['transaction_id' => $sale->id, 'status' => 'paid']);
+        $progress = app(\Modules\Storefront\Services\Tracking::class)->status($order->fresh());
+        $this->assertSame('Ordered', $progress['heading']);
+        $this->assertSame('Paid', $progress['payment']);
+        $this->assertStringContainsString('awaiting confirmation', $progress['description']);
+        $this->assertTrue($order->fresh()->requiresConfirmation());
+        try {
+            $sale->update(['shipping_status' => 'shipped']);
+            $this->fail('Unconfirmed order was dispatched.');
+        } catch (ValidationException $error) {
+            $this->assertSame('ordered', $sale->fresh()->shipping_status);
+        }
+        $user = Mockery::mock(\App\User::class)->makePartial();
+        $user->shouldReceive('can')->with('superadmin')->andReturn(true);
+        auth()->setUser($user);
+        session(['business.id' => $order->business_id]);
+        $controller = new \Modules\Storefront\Http\Controllers\AdminController();
+        $data = $controller->orders(app(Catalog::class), \Illuminate\Http\Request::create('/storefront/orders'))->getData();
+        $template = str_replace("@extends('layouts.app')", '', file_get_contents(__DIR__.'/../Resources/views/orders.blade.php'));
+        $html = \Illuminate\Support\Facades\Blade::render($template."\n@yield('content')", $data);
+        $this->assertStringContainsString('Confirm sale', $html);
+        $this->assertStringNotContainsString('value="out_for_delivery"', $html);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $controller->updateOrder(\Illuminate\Http\Request::create('/storefront/orders/'.$order->id, 'POST', ['fulfilment_status' => 'preparing']), $order->id, app(Checkout::class));
+    }
+
+    public function test_native_partial_conversion_is_blocked_for_storefront_orders(): void
+    {
+        $sale = \App\Transaction::create(['business_id' => $this->store->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered']);
+        $this->expectException(ValidationException::class);
+        \App\Transaction::create(['business_id' => $sale->business_id, 'type' => 'sell', 'status' => 'final', 'sales_order_ids' => [$sale->id]]);
+    }
+
+    public function test_confirmation_requires_sale_permission_even_with_storefront_management_permission(): void
+    {
+        $order = $this->order();
+        $sale = \App\Transaction::create(['business_id' => $order->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered']);
+        $order->update(['transaction_id' => $sale->id]);
+        $user = Mockery::mock(\App\User::class)->makePartial();
+        $user->shouldReceive('can')->andReturnUsing(fn ($permission) => $permission === 'storefront.manage');
+        $user->shouldReceive('hasRole')->andReturn(false);
+        auth()->setUser($user);
+        session(['business.id' => $order->business_id]);
+        $writer = Mockery::mock(SaleWriter::class);
+        $writer->shouldNotReceive('confirm');
+        app()->instance(SaleWriter::class, $writer);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new \Modules\Storefront\Http\Controllers\AdminController())->updateOrder(\Illuminate\Http\Request::create('/storefront/orders/'.$order->id, 'POST', ['action' => 'confirm']), $order->id, app(Checkout::class));
+    }
+
+    public function test_confirmation_rejects_a_staff_member_without_access_to_the_order_location(): void
+    {
+        $order = $this->order();
+        $sale = \App\Transaction::create(['business_id' => $order->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered']);
+        $order->update(['transaction_id' => $sale->id]);
+        $user = Mockery::mock(\App\User::class)->makePartial();
+        $user->shouldReceive('can')->with('superadmin')->andReturn(true);
+        $user->shouldReceive('permitted_locations')->andReturn([]);
+        auth()->setUser($user);
+        session(['business.id' => $order->business_id]);
+        $writer = Mockery::mock(SaleWriter::class);
+        $writer->shouldNotReceive('confirm');
+        app()->instance(SaleWriter::class, $writer);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new \Modules\Storefront\Http\Controllers\AdminController())->updateOrder(\Illuminate\Http\Request::create('/storefront/orders/'.$order->id, 'POST', ['action' => 'confirm']), $order->id, app(Checkout::class));
+    }
+
+    public function test_authorized_staff_can_use_the_confirmation_action(): void
+    {
+        $order = $this->order();
+        $sale = \App\Transaction::create(['business_id' => $order->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered']);
+        $order->update(['transaction_id' => $sale->id]);
+        $user = Mockery::mock(\App\User::class)->makePartial();
+        $user->shouldReceive('can')->with('superadmin')->andReturn(true);
+        $user->shouldReceive('permitted_locations')->andReturn('all');
+        auth()->setUser($user);
+        session(['business.id' => $order->business_id]);
+        $writer = Mockery::mock(SaleWriter::class);
+        $writer->shouldReceive('confirm')->once()->with(Mockery::on(fn ($value) => $value->id === $order->id && $value->business_id === $order->business_id))->andReturn($sale);
+        app()->instance(SaleWriter::class, $writer);
+        $response = (new \Modules\Storefront\Http\Controllers\AdminController())->updateOrder(\Illuminate\Http\Request::create('/storefront/orders/'.$order->id, 'POST', ['action' => 'confirm']), $order->id, app(Checkout::class));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(1, session('status.success'));
+    }
+
+    public function test_normal_sales_order_conversion_is_unaffected_by_storefront_guards(): void
+    {
+        $normal = \App\Transaction::create(['business_id' => $this->store->business_id, 'type' => 'sales_order', 'status' => 'ordered']);
+        $sale = \App\Transaction::create(['business_id' => $normal->business_id, 'type' => 'sell', 'status' => 'final', 'sales_order_ids' => [$normal->id]]);
+        $this->assertSame('sell', $sale->type);
+        $this->assertSame([$normal->id], $sale->sales_order_ids);
+    }
+
+    public function test_legacy_host_delete_path_cannot_inflate_stock_for_an_ordered_sale(): void
+    {
+        $sale = \App\Transaction::create(['business_id' => $this->store->business_id, 'source' => 'storefront', 'type' => 'sales_order', 'status' => 'ordered']);
+        $sale->status = 'draft';
+        $this->expectException(ValidationException::class);
+        $sale->delete();
     }
 }

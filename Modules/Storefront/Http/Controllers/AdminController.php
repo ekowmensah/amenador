@@ -59,10 +59,11 @@ class AdminController extends Controller
         $store = $this->store();
         app(\Modules\Storefront\Services\SaleSync::class)->reconcileDeletedSales($store->business_id);
         $deletedSales = $request->query('view') === 'deleted';
-        $query = StoreOrder::where('business_id', $store->business_id);
+        $query = StoreOrder::with('transaction')->where('business_id', $store->business_id);
         $deletedSales ? $query->whereNotNull('sale_deleted_at') : $query->whereNull('sale_deleted_at');
         $orders = $query->latest()->paginate(25)->withQueryString();
-        return view('storefront::orders', compact('store', 'orders', 'catalog', 'deletedSales'));
+        $canConfirm = app(\Modules\Storefront\Services\OrderWorkflow::class)->canConfirm($store->business_id);
+        return view('storefront::orders', compact('store', 'orders', 'catalog', 'deletedSales', 'canConfirm'));
     }
 
     public function updateOrder(Request $request, int $id, Checkout $checkout)
@@ -71,11 +72,25 @@ class AdminController extends Controller
         $order = StoreOrder::where('business_id', $store->business_id)->findOrFail($id);
         app(\Modules\Storefront\Services\SaleSync::class)->refreshDeletion($order);
         abort_if($order->sale_deleted_at, 422, 'This order cannot be updated because its POS sale was deleted.');
-        if ($request->input('action') === 'retry' && $order->verified_at && ! $order->transaction_id) {
+        if ($request->input('action') === 'confirm') {
+            abort_unless(app(\Modules\Storefront\Services\OrderWorkflow::class)->canConfirm($store->business_id), 403);
+            $locations = auth()->user()->permitted_locations();
+            abort_unless($locations === 'all' || in_array($order->location_id, $locations), 403);
+            try {
+                app(\Modules\Storefront\Services\SaleWriter::class)->confirm($order);
+            } catch (\Illuminate\Validation\ValidationException $error) {
+                throw $error;
+            } catch (\Throwable $error) {
+                report($error);
+                return back()->withErrors(['order' => 'The sale could not be confirmed. No invoice or stock changes were saved. Check stock and POS accounting before trying again.']);
+            }
+            return back()->with('status', ['success' => 1, 'msg' => 'Order confirmed as a sale. Stock updated; existing payments retained.']);
+        } elseif ($request->input('action') === 'retry' && $order->verified_at && ! $order->transaction_id) {
             $checkout->fulfilPaid($order);
         } else {
             $data = $request->validate(['fulfilment_status' => 'required|in:received,preparing,ready,out_for_delivery,completed,cancelled']);
             abort_unless($order->transaction_id, 422, 'Confirm payment and POS sale creation first.');
+            abort_if($order->requiresConfirmation() && ! in_array($data['fulfilment_status'], ['received', 'cancelled'], true), 422, 'Confirm this sales order before preparing or delivering it.');
             abort_if($order->fulfilment === 'pickup' && $data['fulfilment_status'] === 'out_for_delivery', 422);
             $order->update($data);
         }
