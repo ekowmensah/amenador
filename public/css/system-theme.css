@@ -178,7 +178,11 @@ input[type="radio"] { accent-color: var(--system-blue); }
 }
 
 .home-dashboard .dashboard-hero {
-    background: linear-gradient(135deg, var(--system-blue-deep), var(--system-blue)) !important;
+    background: linear-gradient(135deg, var(--nav-dark, var(--system-blue-deep)), var(--nav-active, var(--system-blue))) !important;
+}
+
+.home-dashboard .dashboard-action--primary {
+    color: var(--nav-dark, var(--system-blue-dark)) !important;
 }
 
 .home-dashboard .admin-line--sales { stroke: var(--system-blue) !important; }

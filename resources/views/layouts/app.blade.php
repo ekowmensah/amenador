@@ -49,6 +49,9 @@
     @yield('css')
 
     <link rel="stylesheet" href="{{ asset('css/system-theme.css?v=' . filemtime(public_path('css/system-theme.css'))) }}">
+    @if (!$pos_layout)
+        <link rel="stylesheet" href="{{ asset('css/app-navigation.css?v=' . filemtime(public_path('css/app-navigation.css'))) }}">
+    @endif
     @if (request()->is('pos/create'))
         <link rel="stylesheet" href="{{ asset('css/pos-hospitality.css?v=' . filemtime(public_path('css/pos-hospitality.css'))) }}">
         <link rel="stylesheet" href="{{ asset('css/pos-retail.css?v=' . filemtime(public_path('css/pos-retail.css'))) }}">
