@@ -4,8 +4,9 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('product.add_new_product')</h1>
+<section class="content-header product-create-heading">
+    <div><span class="product-create-eyebrow">@lang('sale.products') / @lang('messages.add')</span><h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('product.add_new_product')</h1><p>Add the essentials, then set up inventory and pricing for your product.</p></div>
+    <a class="product-create-back" href="{{ action([\App\Http\Controllers\ProductController::class, 'index']) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> @lang('lang_v1.all_products')</a>
     <!-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
         <li class="active">Here</li>
@@ -13,16 +14,17 @@
 </section>
 
 <!-- Main content -->
-<section class="content">
+<section class="content product-create-page">
     @php
     $form_class = empty($duplicate_product) ? 'create' : '';
     $is_image_required = !empty($common_settings['is_product_image_required']);
     @endphp
     {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'store']), 'method' => 'post',
     'id' => 'product_add_form','class' => 'product_form ' . $form_class, 'files' => true ]) !!}
-    @component('components.widget', ['class' => 'box-primary'])
+    @component('components.widget', ['class' => 'box-primary product-create-card', 'title' => 'Product information', 'help_text' => 'Identify your product and choose where it is available.'])
     <div class="row">
-        <div class="col-sm-4">
+        <div class="col-xs-12 product-form-group-heading"><strong>Basic details</strong><span>Start with the name and identifiers used at checkout.</span></div>
+        <div class="col-md-6">
             <div class="form-group">
                 {!! Form::label('name', __('product.product_name') . ':*') !!}
                 {!! Form::text('name', !empty($duplicate_product->name) ? $duplicate_product->name : null, ['class' => 'form-control', 'required',
@@ -30,14 +32,14 @@
             </div>
         </div>
 
-        <div class="col-sm-4">
+        <div class="col-sm-6 col-md-3">
             <div class="form-group">
                 {!! Form::label('sku', __('product.sku') . ':') !!} @show_tooltip(__('tooltip.sku'))
                 {!! Form::text('sku', null, ['class' => 'form-control',
                 'placeholder' => __('product.sku')]); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-6 col-md-3">
             <div class="form-group">
                 {!! Form::label('barcode_type', __('product.barcode_type') . ':*') !!}
                 {!! Form::select('barcode_type', $barcode_types, !empty($duplicate_product->barcode_type) ? $duplicate_product->barcode_type : $barcode_default, ['class' => 'form-control select2', 'required']); !!}
@@ -45,6 +47,7 @@
         </div>
 
         <div class="clearfix"></div>
+        <div class="col-xs-12 product-form-group-heading"><strong>Classification & availability</strong><span>Organize the product and select its business locations.</span></div>
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('unit_id', __('product.unit') . ':*') !!}
@@ -113,10 +116,10 @@
 
 
         <div class="clearfix"></div>
+        <div class="col-xs-12 product-form-group-heading"><strong>Stock tracking</strong><span>Control stock levels and low-stock alerts.</span></div>
 
         <div class="col-sm-4">
             <div class="form-group">
-                <br>
                 <label>
                     {!! Form::checkbox('enable_stock', 1, !empty($duplicate_product) ? $duplicate_product->enable_stock : true, ['class' => 'input-icheck', 'id' => 'enable_stock']); !!} <strong>@lang('product.manage_stock')</strong>
                 </label>@show_tooltip(__('tooltip.enable_stock')) <p class="help-block"><i>@lang('product.enable_stock_help')</i></p>
@@ -146,6 +149,7 @@
         @endforeach
         @endif
         <div class="clearfix"></div>
+        <div class="col-xs-12 product-form-group-heading"><strong>Description & files</strong><span>Add useful product information and supporting files.</span></div>
         <div class="col-sm-8">
             <div class="form-group">
                 {!! Form::label('product_description', __('lang_v1.product_description') . ':') !!}
@@ -162,7 +166,6 @@
                 </small>
             </div>
         </div>
-    </div>
     <div class="col-sm-4">
         <div class="form-group">
             {!! Form::label('product_brochure', __('lang_v1.product_brochure') . ':') !!}
@@ -175,10 +178,12 @@
             </small>
         </div>
     </div>
+    </div>
     @endcomponent
 
-    @component('components.widget', ['class' => 'box-primary'])
+    @component('components.widget', ['class' => 'box-primary product-create-card', 'title' => 'Inventory & additional details', 'help_text' => 'Add tracking, storage and any other details you need.'])
     <div class="row">
+        <div class="col-xs-12 product-form-group-heading"><strong>Product options</strong><span>Configure tracking and any applicable product settings.</span></div>
         @if(session('business.enable_product_expiry'))
 
         @if(session('business.expiry_type') == 'add_expiry')
@@ -304,8 +309,11 @@
     </div>
     @endcomponent
 
-    @component('components.widget', ['class' => 'box-primary'])
+    @component('components.widget', ['class' => 'box-primary product-create-card', 'title' => 'Pricing & product type', 'help_text' => 'Choose a product type and set its purchase and selling prices.'])
     <div class="row">
+        @if(session('business.enable_price_tax'))
+        <div class="col-xs-12 product-form-group-heading"><strong>Tax settings</strong><span>Choose how tax applies to this product.</span></div>
+        @endif
 
         <div class="col-sm-4 @if(!session('business.enable_price_tax')) hide @endif">
             <div class="form-group">
@@ -323,6 +331,7 @@
         </div>
 
         <div class="clearfix"></div>
+        <div class="col-xs-12 product-form-group-heading"><strong>Product type & prices</strong><span>Choose the type to configure its prices and variations.</span></div>
 
         <div class="col-sm-4">
             <div class="form-group">
@@ -344,8 +353,9 @@
     <div class="row">
         <div class="col-sm-12">
             <input type="hidden" name="submit_type" id="submit_type">
-            <div class="text-center">
-                <div class="btn-group">
+            <div class="product-create-footer">
+                <div class="product-create-footer-copy"><strong>@lang('product.add_new_product')</strong><span>Review the details before saving.</span></div>
+                <div class="product-create-actions">
                     @if($selling_price_group_count)
                     <button type="submit" value="submit_n_add_selling_prices" class="tw-dw-btn tw-dw-btn-warning tw-dw-btn-lg tw-text-white submit_product_form">@lang('lang_v1.save_n_add_selling_price_group_prices')</button>
                     @endif
