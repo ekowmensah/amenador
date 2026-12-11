@@ -10,6 +10,7 @@
 
         <div class="modal-body">
             <div class="row">
+                <div class="col-sm-6"><div class="form-group"><label for="pos_layout">POS layout</label>{!! Form::select('pos_layout', ['' => 'Use business default'] + collect(config('pos_layouts'))->map(fn ($layout) => $layout['name'])->all(), null, ['class' => 'form-control', 'id' => 'pos_layout']) !!}<p class="help-block">Applies to POS and customer displays at this location.</p></div></div>
                 <div class="col-sm-12">
                     <div class="form-group">
                         {!! Form::label('name', __( 'invoice.name' ) . ':*') !!}

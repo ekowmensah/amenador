@@ -4,10 +4,6 @@
 
 @section('content')
     @php
-        $pos_layout_key = $business_details->common_settings['pos_layout'] ?? 'restaurant';
-        if (!array_key_exists($pos_layout_key, config('pos_layouts'))) {
-            $pos_layout_key = 'restaurant';
-        }
         $pos_preset = config('pos_layouts.'.$pos_layout_key);
     @endphp
     <section class="content no-print pos-v2-shell">

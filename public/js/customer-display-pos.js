@@ -50,7 +50,10 @@
             if (shuttingDown) return;
             if (!display || display.closed) {
                 var screen = targetScreen();
-                display = window.open(button.dataset.url, windowName,
+                var displayUrl = new URL(button.dataset.url, window.location.href);
+                var locationId = document.getElementById('location_id');
+                if (locationId && locationId.value) displayUrl.searchParams.set('location_id', locationId.value);
+                display = window.open(displayUrl.toString(), windowName,
                     'popup=yes,fullscreen=yes,left=' + (screen.availLeft || 0) + ',top=' + (screen.availTop || 0) +
                     ',width=' + screen.availWidth + ',height=' + screen.availHeight);
             }

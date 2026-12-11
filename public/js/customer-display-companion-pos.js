@@ -79,7 +79,7 @@
         });
         $('#display-companion-code-button').on('click', function () {
             var button = $(this).prop('disabled', true);
-            request('code').done(function (data) { $('#display-companion-code').text(data.code + ' · valid for 5 minutes'); })
+            request('code', {location_id: $('#location_id').val() || null}).done(function (data) { $('#display-companion-code').text(data.code + ' · valid for 5 minutes'); })
                 .fail(error).always(function () { button.prop('disabled', false); });
         });
         $('#display-companion-show').on('click', function () { manual = true; tick(); });

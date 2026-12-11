@@ -163,10 +163,13 @@ class SellPosController extends Controller
         }
 
         $business = Business::findOrFail($business_id);
-        $pos_layout_key = $business->common_settings['pos_layout'] ?? 'restaurant';
-        if (!array_key_exists($pos_layout_key, config('pos_layouts'))) {
-            $pos_layout_key = 'restaurant';
+        $location = null;
+        if (request()->filled('location_id')) {
+            $permitted = auth()->user()->permitted_locations();
+            abort_unless($permitted === 'all' || in_array(request('location_id'), $permitted), 403);
+            $location = BusinessLocation::where('business_id', $business_id)->findOrFail(request('location_id'));
         }
+        $pos_layout_key = \App\Utils\PosLayout::resolve($business, $location);
         $display_preset = config('pos_layouts.'.$pos_layout_key.'.display');
 
         return response()->view('sale_pos.customer_display', compact('business', 'pos_layout_key', 'display_preset'))
@@ -211,6 +214,11 @@ class SellPosController extends Controller
         $bl_attributes = $business_locations['attributes'];
         $business_locations = $business_locations['locations'];
 
+        if (request()->filled('location_id')) {
+            abort_unless(isset($business_locations[request('location_id')]), 403);
+            $default_location = BusinessLocation::where('business_id', $business_id)->findOrFail(request('location_id'));
+        }
+
         //set first location as default locaton
         if (empty($default_location)) {
             foreach ($business_locations as $id => $name) {
@@ -218,6 +226,8 @@ class SellPosController extends Controller
                 break;
             }
         }
+
+        $pos_layout_key = \App\Utils\PosLayout::resolve($business_details, $default_location);
 
         // Payment methods are configured per business location. Using a null
         // location returns every method and incorrectly exposes disabled
@@ -315,6 +325,7 @@ class SellPosController extends Controller
                 'default_invoice_schemes',
                 'invoice_layouts',
                 'users',
+                'pos_layout_key',
             ));
     }
 

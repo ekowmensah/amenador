@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Business;
+use App\BusinessLocation;
 use App\Services\CustomerDisplayCompanion;
 use App\Utils\ModuleUtil;
 use Illuminate\Http\Request;
@@ -31,7 +32,15 @@ class CustomerDisplayCompanionController extends Controller
 
     public function code(Request $request, CustomerDisplayCompanion $companion)
     {
-        return response()->json(['code' => $companion->code(...$this->register($request)), 'expires_in' => 300])
+        $scope = $this->register($request);
+        $data = $request->validate(['location_id' => 'nullable|integer']);
+        $location = $data['location_id'] ?? null;
+        if ($location) {
+            $permitted = $request->user()->permitted_locations();
+            abort_unless($permitted === 'all' || in_array($location, $permitted), 403);
+            BusinessLocation::where('business_id', $scope[0])->findOrFail($location);
+        }
+        return response()->json(['code' => $companion->code($scope[0], $scope[1], $scope[2], $location), 'expires_in' => 300])
             ->header('Cache-Control', 'no-store');
     }
 
@@ -95,10 +104,8 @@ class CustomerDisplayCompanionController extends Controller
     {
         $device = $this->device($request, $companion);
         $business = Business::findOrFail($device->business_id);
-        $pos_layout_key = $business->common_settings['pos_layout'] ?? 'restaurant';
-        if (!array_key_exists($pos_layout_key, config('pos_layouts'))) {
-            $pos_layout_key = 'restaurant';
-        }
+        $location = !empty($device->location_id) ? BusinessLocation::where('business_id', $device->business_id)->find($device->location_id) : null;
+        $pos_layout_key = \App\Utils\PosLayout::resolve($business, $location);
         $display_preset = config('pos_layouts.'.$pos_layout_key.'.display');
 
         return response()->view('sale_pos.customer_display', compact('business', 'pos_layout_key', 'display_preset'))

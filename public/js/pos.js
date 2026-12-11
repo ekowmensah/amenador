@@ -43,7 +43,27 @@ $(document).ready(function () {
         initialize_printer();
     }
 
-    $('select#select_location_id').change(function () {
+    $('select#select_location_id').change(function (event) {
+        if ($('#add_pos_sell_form').length) {
+            var previousLocation = String($('#location_id').val() || '');
+            var nextLocation = String($(this).val() || '');
+            if (nextLocation && previousLocation && nextLocation !== previousLocation) {
+                event.stopImmediatePropagation();
+                if ($('#pos_table tbody .product_row').length) {
+                    toastr.error('Finish or clear the current sale before changing location.');
+                    $(this).val(previousLocation).trigger('change.select2');
+                    return;
+                }
+                if (!window.confirm('Change location? Unsaved sale details will be cleared.')) {
+                    $(this).val(previousLocation).trigger('change.select2');
+                    return;
+                }
+                var nextUrl = new URL(window.location.href);
+                nextUrl.searchParams.set('location_id', nextLocation);
+                window.location.assign(nextUrl.toString());
+                return;
+            }
+        }
         reset_pos_form();
 
         var default_price_group = $(this).find(':selected').data('default_price_group')

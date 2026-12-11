@@ -19,11 +19,11 @@ class CustomerDisplayCompanion
             ->where('user_id', $user)->where('register_hash', $this->registerHash($register));
     }
 
-    public function code(int $business, int $user, string $register): string
+    public function code(int $business, int $user, string $register, ?int $location = null): string
     {
         $code = (string) random_int(10000000, 99999999);
         Cache::put($this->pairKey($code), [
-            'business_id' => $business, 'user_id' => $user, 'register_hash' => $this->registerHash($register),
+            'business_id' => $business, 'user_id' => $user, 'register_hash' => $this->registerHash($register), 'location_id' => $location,
         ], now()->addMinutes(5));
 
         return $code;
