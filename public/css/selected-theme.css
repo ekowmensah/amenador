@@ -1,0 +1,45 @@
+/* The business theme supplies brand colors; status colors remain semantic. */
+body {
+    --system-blue: #1557b0;
+    --system-blue-dark: #0b2f6b;
+    --system-blue-deep: #071f4a;
+    --system-blue-soft: #eaf2ff;
+    --system-blue-pale: #f5f8ff;
+    --system-border: #d8e3f2;
+    --p: 49% 0.19 257;
+    --a: 49% 0.19 257;
+}
+body.skin-purple { --system-blue: #7042a4; --system-blue-dark: #57317f; --system-blue-deep: #26183d; --system-blue-soft: #f1ebf8; --system-blue-pale: #faf7fd; --system-border: #e3d8ef; --p: 48% 0.16 303; --a: 48% 0.16 303; }
+body.skin-green { --system-blue: #237657; --system-blue-dark: #195b43; --system-blue-deep: #102f2a; --system-blue-soft: #e7f4ed; --system-blue-pale: #f5faf7; --system-border: #d3e9dd; --p: 49% 0.12 160; --a: 49% 0.12 160; }
+body.skin-red { --system-blue: #a82e43; --system-blue-dark: #812335; --system-blue-deep: #381b25; --system-blue-soft: #fbecef; --system-blue-pale: #fef7f8; --system-border: #f0d7dc; --p: 49% 0.17 20; --a: 49% 0.17 20; }
+body.skin-yellow { --system-blue: #80600d; --system-blue-dark: #654a0a; --system-blue-deep: #332b16; --system-blue-soft: #fbf4db; --system-blue-pale: #fdfaf0; --system-border: #ece1bc; --p: 47% 0.10 85; --a: 47% 0.10 85; }
+body.skin-orange { --system-blue: #ad501c; --system-blue-dark: #853b14; --system-blue-deep: #38251b; --system-blue-soft: #fdf0e8; --system-blue-pale: #fef8f4; --system-border: #f0ddcf; --p: 52% 0.15 48; --a: 52% 0.15 48; }
+body.skin-sky { --system-blue: #176e97; --system-blue-dark: #125678; --system-blue-deep: #102e3e; --system-blue-soft: #e8f5fb; --system-blue-pale: #f5fbfd; --system-border: #d1e8f2; --p: 50% 0.12 230; --a: 50% 0.12 230; }
+
+/* Older utilities and controls still use the compiled primary-blue palette. */
+body .tw-dw-btn-primary:not(.tw-dw-btn-outline), body .btn-primary, body .btn-success { background-color: var(--system-blue) !important; border-color: var(--system-blue) !important; color: #fff !important; }
+body .tw-dw-btn-primary:not(.tw-dw-btn-outline):hover, body .btn-primary:hover, body .btn-success:hover { background-color: var(--system-blue-dark) !important; border-color: var(--system-blue-dark) !important; color: #fff !important; }
+body .tw-dw-btn-outline { background: #fff !important; border-color: #9aaec5 !important; color: #263b56 !important; }
+body .tw-dw-btn-outline:hover, body .tw-dw-btn-outline:focus { background: var(--system-blue-soft) !important; border-color: var(--system-blue-dark) !important; color: var(--system-blue-dark) !important; }
+body .tw-bg-primary-50.tw-text-primary-700, body .tw-bg-primary-50.tw-text-primary-800 { color: var(--system-blue-dark); }
+body .tw-bg-primary-50 { background-color: var(--system-blue-soft); }
+body .tw-bg-primary-700, body .tw-bg-primary-800 { background-color: var(--system-blue); }
+
+/* Explicit white text must stay white against branded surfaces. */
+body :is(.tw-bg-primary-700, .tw-bg-primary-800, .btn-primary, .tw-dw-btn-primary):not(.tw-dw-btn-outline).tw-text-white,
+body :is(.tw-bg-primary-700, .tw-bg-primary-800, .btn-primary, .tw-dw-btn-primary):not(.tw-dw-btn-outline).text-white,
+body :is(.tw-bg-primary-700, .tw-bg-primary-800, .btn-primary, .tw-dw-btn-primary):not(.tw-dw-btn-outline) :is(.tw-text-white, .text-white) { color: #fff !important; }
+
+/* Light menus need dark labels even when their trigger is white on a brand color. */
+body .dropdown-menu, body .tw-dw-dropdown-content { color: #263b56; background-color: #fff; }
+body .dropdown-menu > li > a, body .dropdown-menu .menu > li > a,
+body .tw-dw-dropdown-content a { color: #263b56; }
+body .dropdown-menu > li > a:hover, body .dropdown-menu > li > a:focus,
+body .tw-dw-dropdown-content a:hover { color: var(--system-blue-dark); background-color: var(--system-blue-soft); }
+
+/* DataTables inserts its column visibility menu outside the table container. */
+body .dt-button-collection, body .dt-button-collection .dropdown-menu { background: #fff !important; color: #263b56 !important; }
+body .dt-button-collection .dt-button, body .dt-button-collection a,
+body .dt-button-collection button { background: #fff !important; color: #263b56 !important; }
+body .dt-button-collection .dt-button:hover, body .dt-button-collection a:hover,
+body .dt-button-collection button:hover, body .dt-button-collection .active > a { background: var(--system-blue-soft) !important; color: var(--system-blue-dark) !important; }

@@ -98,6 +98,8 @@ aside.side-bar > #side-bar {
     box-shadow: none;
 }
 .app-topbar button:hover, .app-topbar summary:hover { color: #164f9d !important; background: #eaf2fd !important; }
+.app-topbar .notifications-menu > a { min-height: 38px; color: #405572 !important; background: #f4f7fb !important; border: 1px solid #e4ebf4; border-radius: 10px; }
+.app-topbar .notifications-menu > a:hover, .app-topbar .notifications-menu.open > a { color: var(--system-blue-dark) !important; background: var(--system-blue-soft) !important; }
 .app-topbar summary { list-style: none; }
 .app-topbar summary::-webkit-details-marker { display: none; }
 .app-topbar details[open] { z-index: 50; }

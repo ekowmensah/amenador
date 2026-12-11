@@ -49,9 +49,11 @@
     @yield('css')
 
     <link rel="stylesheet" href="{{ asset('css/system-theme.css?v=' . filemtime(public_path('css/system-theme.css'))) }}">
+    <link rel="stylesheet" href="{{ asset('css/selected-theme.css?v=' . filemtime(public_path('css/selected-theme.css'))) }}">
     @if (!$pos_layout)
         <link rel="stylesheet" href="{{ asset('css/app-navigation.css?v=' . filemtime(public_path('css/app-navigation.css'))) }}">
         <link rel="stylesheet" href="{{ asset('css/app-workspace.css?v=' . filemtime(public_path('css/app-workspace.css'))) }}">
+        <link rel="stylesheet" href="{{ asset('css/list-tables.css?v=' . filemtime(public_path('css/list-tables.css'))) }}">
     @endif
     @if (request()->is('pos/create'))
         <link rel="stylesheet" href="{{ asset('css/pos-hospitality.css?v=' . filemtime(public_path('css/pos-hospitality.css'))) }}">
@@ -60,7 +62,7 @@
 
 </head>
 <body
-    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if (request()->is('pos/create')) hospitality-pos pos-layout-{{ $selected_pos_layout }} @endif @if ($pos_layout) hold-transition lockscreen @else app-workspace hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
+    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 skin-{{ session('business.theme_color', 'primary') ?: 'primary' }} @if (request()->is('pos/create')) hospitality-pos pos-layout-{{ $selected_pos_layout }} @endif @if ($pos_layout) hold-transition lockscreen @else app-workspace hold-transition sidebar-mini @endif" >
     <div class="tw-flex">
         <script type="text/javascript">
             if (localStorage.getItem("upos_sidebar_collapse") == 'true') {

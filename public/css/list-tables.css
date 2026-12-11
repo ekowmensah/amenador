@@ -1,0 +1,41 @@
+/* Compact list tables, scoped to the standard workspace. */
+.app-workspace .dataTables_wrapper { color: #42536b; font-size: 13px; }
+.app-workspace .dataTables_wrapper .dt-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
+.app-workspace .dataTables_wrapper .dt-buttons .dt-button { min-height: 30px; margin: 0; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.app-workspace .dataTables_wrapper .dataTables_filter,
+.app-workspace .dataTables_wrapper .dataTables_length { margin-bottom: 12px; color: #6a7b91; font-size: 12px; }
+.app-workspace .dataTables_wrapper .dataTables_filter input,
+.app-workspace .dataTables_wrapper .dataTables_length select { min-height: 32px; padding: 5px 9px; border: 1px solid #dce4ee; border-radius: 7px; background: #fff; color: #263b56; }
+.app-workspace .dataTables_wrapper .dataTables_scroll { border: 1px solid #e2e9f1; border-radius: 9px; }
+.app-workspace .dataTables_wrapper .dataTables_scrollBody { border-bottom: 0 !important; }
+.app-workspace .dataTables_wrapper table.dataTable,
+.app-workspace .content table.ajax_view { margin-top: 0 !important; margin-bottom: 0 !important; border-collapse: separate !important; border-spacing: 0; border-color: #e6ecf3; color: #34465e; font-size: 12px; }
+.app-workspace .dataTables_wrapper table.dataTable > thead > tr > th,
+.app-workspace .content table.ajax_view > thead > tr > th { padding: 9px 11px; border-color: #e3eaf2; background-color: #f4f7fb; color: #52667e; font-size: 11px; font-weight: 700; line-height: 1.35; vertical-align: middle; }
+.app-workspace .dataTables_wrapper table.dataTable > tbody > tr > td,
+.app-workspace .content table.ajax_view > tbody > tr > td { padding: 7px 11px; border-color: #edf1f6; background-color: #fff; line-height: 1.4; vertical-align: middle; }
+.app-workspace .dataTables_wrapper table.dataTable.table-striped > tbody > tr:nth-of-type(odd) > td,
+.app-workspace .content table.ajax_view.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #fafbfd; }
+.app-workspace .dataTables_wrapper table.dataTable > tbody > tr:hover > td,
+.app-workspace .content table.ajax_view > tbody > tr:hover > td { background-color: #f1f6fc; }
+.app-workspace .dataTables_wrapper table.dataTable > tfoot > tr > th,
+.app-workspace .dataTables_wrapper table.dataTable > tfoot > tr > td { padding: 9px 11px; border-color: #e3eaf2; background: #f8fafc; font-weight: 700; }
+.app-workspace .dataTables_wrapper table.dataTable td .btn,
+.app-workspace .dataTables_wrapper table.dataTable td .tw-dw-btn { min-height: 27px; height: auto; padding: 4px 8px; border-radius: 6px; font-size: 11px; line-height: 1.35; }
+.app-workspace .dataTables_wrapper .dataTables_info { padding-top: 13px; color: #78899d; font-size: 12px; }
+.app-workspace .dataTables_wrapper .dataTables_paginate { padding-top: 8px; }
+.app-workspace .dataTables_wrapper .dataTables_paginate .paginate_button { min-width: 30px; padding: 5px 8px; border-radius: 6px; font-size: 12px; }
+.app-workspace .dataTables_wrapper .pagination > li > a,
+.app-workspace .dataTables_wrapper .pagination > li > span { padding: 5px 10px; border-color: #e1e8f0; color: #52667e; font-size: 12px; }
+.app-workspace .dataTables_wrapper .pagination > .active > a,
+.app-workspace .dataTables_wrapper .pagination > .active > span { color: #fff; }
+@media (max-width: 767px) {
+    .app-workspace .dataTables_wrapper .dataTables_filter,
+    .app-workspace .dataTables_wrapper .dataTables_length { text-align: left; }
+    .app-workspace .dataTables_wrapper table.dataTable > thead > tr > th,
+    .app-workspace .dataTables_wrapper table.dataTable > tbody > tr > td { padding-right: 8px; padding-left: 8px; }
+}
+@media print {
+    .app-workspace .dataTables_wrapper table.dataTable > thead > tr > th,
+    .app-workspace .dataTables_wrapper table.dataTable > tbody > tr > td { color: #000; background: #fff; }
+}
