@@ -21,6 +21,29 @@
         if (preset.data('hint')) $('.pos-cart-empty-state small').text(preset.data('hint'));
         if (preset.data('icon')) $('.pos-cart-empty-state > span i').attr('class', 'fas ' + preset.data('icon'));
         var mobile = window.matchMedia('(max-width: 850px)');
+        var orderList = document.querySelector('.pos-v2-cart-body .pos_product_div');
+        var orderTotals = document.querySelector('.pos-v2-cart-body .pos_form_totals');
+        var actionBar = document.querySelector('.pos-v2-action-bar');
+        var resizeFrame;
+        function sizeOrderList() {
+            if (!orderList || !orderTotals || !actionBar || mobile.matches) return;
+            var available = actionBar.getBoundingClientRect().top - orderList.getBoundingClientRect().top - orderTotals.offsetHeight;
+            var totalsMargin = parseFloat(window.getComputedStyle(orderTotals).marginTop) || 0;
+            var height = Math.max(270, Math.floor(available - totalsMargin - 28));
+            orderList.style.setProperty('--pos-order-list-height', height + 'px');
+        }
+        function scheduleOrderListSize() {
+            window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = window.requestAnimationFrame(sizeOrderList);
+        }
+        window.addEventListener('resize', scheduleOrderListSize);
+        if (window.ResizeObserver) {
+            var orderLayoutObserver = new ResizeObserver(scheduleOrderListSize);
+            [orderTotals, actionBar, document.querySelector('.pos-header-dock'), document.querySelector('.hospitality-ticket-heading')].forEach(function (element) {
+                if (element) orderLayoutObserver.observe(element);
+            });
+        }
+        scheduleOrderListSize();
         var catalogue = document.getElementById('pos-mobile-catalogue-content');
         var catalogueToggle = document.getElementById('pos-mobile-catalogue-toggle');
         var orderButton = document.getElementById('pos-mobile-view-order');

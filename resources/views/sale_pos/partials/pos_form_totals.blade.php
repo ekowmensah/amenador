@@ -20,25 +20,27 @@
 				</td>
 				@endif 
 			</tr>
-			<tr>
+			<tr class="pos-cart-adjustments-row">
 				
-					<td @if(!Gate::check('disable_discount') || auth()->user()->can('superadmin') || auth()->user()->can('admin')) class="" @else class="hide" @endif>
-						<b class="tw-text-base md:tw-text-lg tw-font-bold">
+					<td class="pos-cart-adjustment @if((Gate::check('disable_discount') && !auth()->user()->can('superadmin') && !auth()->user()->can('admin')) || (!$is_discount_enabled && !$is_rp_enabled)) hide @endif">
+						<div class="pos-cart-adjustment-content">
+						<span class="pos-cart-adjustment-label">
 							@if($is_discount_enabled)
-								@lang('sale.discount')
+								@lang('sale.discount') (-)
 								@show_tooltip(__('tooltip.sale_discount'))
 							@endif
 							@if($is_rp_enabled)
 								{{session('business.rp_name')}}
 							@endif
+						</span>
 							@if($is_discount_enabled)
-								(-):
+								<span class="pos-cart-adjustment-value"><span id="total_discount">0</span>
 								@if($edit_discount)
-								<i class="fas fa-edit cursor-pointer" id="pos-edit-discount" title="@lang('sale.edit_discount')" aria-hidden="true" data-toggle="modal" data-target="#posEditDiscountModal"></i>
+								<button type="button" class="pos-cart-adjustment-edit" id="pos-edit-discount" title="@lang('sale.edit_discount')" aria-label="@lang('sale.edit_discount')" data-toggle="modal" data-target="#posEditDiscountModal"><i class="fas fa-pen" aria-hidden="true"></i></button>
 								@endif
-							
-								<span class="tw-text-base md:tw-text-lg tw-font-semibold" id="total_discount">0</span>
+								</span>
 							@endif
+						</div>
 								<input type="hidden" name="discount_type" id="discount_type" value="@if(empty($edit)){{'percentage'}}@else{{$transaction->discount_type}}@endif" data-default="percentage">
 
 								<input type="hidden" name="discount_amount" id="discount_amount" value="@if(empty($edit)) {{@num_format($business_details->default_sales_discount)}} @else {{@num_format($transaction->discount_amount)}} @endif" data-default="{{$business_details->default_sales_discount}}">
@@ -47,21 +49,19 @@
 
 								<input type="hidden" name="rp_redeemed_amount" id="rp_redeemed_amount" value="@if(empty($edit)){{'0'}}@else {{$transaction->rp_redeemed_amount}} @endif">
 
-								</span>
-						</b> 
 					</td>
 				
-				<td class="@if($pos_settings['disable_order_tax'] != 0) hide @endif">
-					<span class="tw-text-base md:tw-text-lg tw-font-semibold">
-						<b class="tw-text-base md:tw-text-lg tw-font-bold">@lang('sale.order_tax')(+): @show_tooltip(__('tooltip.sale_tax'))</b>
-						<i class="fas fa-edit cursor-pointer" title="@lang('sale.edit_order_tax')" aria-hidden="true" data-toggle="modal" data-target="#posEditOrderTaxModal" id="pos-edit-tax" ></i> 
-						<span class="tw-text-base md:tw-text-lg tw-font-semibold" id="order_tax">
+				<td class="pos-cart-adjustment @if($pos_settings['disable_order_tax'] != 0) hide @endif">
+					<div class="pos-cart-adjustment-content">
+						<span class="pos-cart-adjustment-label">@lang('sale.order_tax') (+) @show_tooltip(__('tooltip.sale_tax'))</span>
+						<span class="pos-cart-adjustment-value"><span id="order_tax">
 							@if(empty($edit))
 								0
 							@else
 								{{$transaction->tax_amount}}
 							@endif
-						</span>
+						</span><button type="button" class="pos-cart-adjustment-edit" title="@lang('sale.edit_order_tax')" aria-label="@lang('sale.edit_order_tax')" data-toggle="modal" data-target="#posEditOrderTaxModal" id="pos-edit-tax"><i class="fas fa-pen" aria-hidden="true"></i></button></span>
+					</div>
 
 						<input type="hidden" name="tax_rate_id" 
 							id="tax_rate_id" 
@@ -71,7 +71,6 @@
 						<input type="hidden" name="tax_calculation_amount" id="tax_calculation_amount" 
 							value="@if(empty($edit)) {{@num_format($business_details->tax_calculation_amount)}} @else {{@num_format($transaction->tax?->amount)}} @endif" data-default="{{$business_details->tax_calculation_amount}}">
 
-					</span>
 				</td>
 		<!--		<td>
 					<span class="tw-text-base md:tw-text-lg tw-font-semibold">
@@ -93,7 +92,7 @@
 					</span>
 				</td> -->
 				@if(in_array('types_of_service', $enabled_modules))
-					<td class="col-sm-3 col-xs-6 d-inline-table">
+					<td class="pos-cart-adjustment pos-cart-adjustment-service">
 						<b class="tw-text-base md:tw-text-lg tw-font-bold">@lang('lang_v1.packing_charge')(+):</b>
 						<i class="fas fa-edit cursor-pointer service_modal_btn"></i> 
 						<span  class="tw-text-base md:tw-text-lg tw-font-semibold" id="packing_charge_text">

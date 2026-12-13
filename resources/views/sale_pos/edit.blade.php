@@ -3,7 +3,14 @@
 @section('title', __('sale.pos_sale'))
 
 @section('content')
-<section class="content no-print">
+@php
+    $pos_preset = config('pos_layouts.'.$pos_layout_key);
+    $show_product_browser = empty($pos_settings['hide_product_suggestion']) && empty($only_payment);
+@endphp
+<section class="content no-print pos-v2-shell">
+	@if (request()->is('pos/*/edit'))
+		<input type="hidden" id="customer-display-auto-open" value="{{ (bool) ($business_details->common_settings['auto_open_customer_display'] ?? true) ? '1' : '0' }}">
+	@endif
 	<input type="hidden" id="amount_rounding_method" value="{{$pos_settings['amount_rounding_method'] ?? ''}}">
 	@if(!empty($pos_settings['allow_overselling']))
 		<input type="hidden" id="is_overselling_allowed">
@@ -17,12 +24,15 @@
 	@endphp
 	{!! Form::open(['url' => action([\App\Http\Controllers\SellPosController::class, 'update'], [$transaction->id]), 'method' => 'post', 'id' => 'edit_pos_sell_form' ]) !!}
 	{{ method_field('PUT') }}
-	<div class="row mb-12">
-		<div class="col-md-12 tw-pt-0 tw-mb-14">
-			<div class="row tw-flex lg:tw-flex-row md:tw-flex-col sm:tw-flex-col tw-flex-col tw-items-start md:tw-gap-4">
-				<div class="tw-px-3 tw-w-full  lg:tw-px-0 lg:tw-pr-0 @if(empty($pos_settings['hide_product_suggestion'])) lg:tw-w-[60%]  @else lg:tw-w-[100%] @endif">
-					<div class="tw-shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] tw-rounded-2xl tw-bg-white tw-mb-2 md:tw-mb-8 tw-p-2">
-						<div class="box-body pb-0">
+	<div class="pos-v2-workspace @if (!$show_product_browser) pos-v2-workspace--cart-only @endif">
+		<section class="pos-v2-panel pos-v2-cart-panel" aria-label="Current sale">
+			@if (request()->is('pos/*/edit'))
+				@include('sale_pos.partials.pos_search_header')
+			@else
+				<header class="hospitality-ticket-heading"><div><span>{{ $pos_preset['ticket'] }}</span><h2>{{ $pos_preset['heading'] }}</h2></div><span class="hospitality-item-count" aria-live="polite">0 items</span></header>
+			@endif
+			<div class="pos-v2-cart-body">
+				<div class="box-body pb-0">
 							{!! Form::hidden('location_id', $transaction->location_id, ['id' => 'location_id', 'data-receipt_printer_type' => !empty($location_printer_type) ? $location_printer_type : 'browser', 'data-default_payment_accounts' => $transaction->location->default_payment_accounts]); !!}
 							<!-- sub_type -->
 							{!! Form::hidden('sub_type', isset($sub_type) ? $sub_type : null) !!}
@@ -40,19 +50,15 @@
 								@if(empty($pos_settings['disable_recurring_invoice']))
 									@include('sale_pos.partials.recurring_invoice_modal')
 								@endif
-							</div>
-							@if(!empty($only_payment))
-								<div class="overlay"></div>
-							@endif
-						</div>
-					</div>
-				@if(empty($pos_settings['hide_product_suggestion'])  && !isMobile() && empty($only_payment))
-					<div class="col-md-5 no-padding">
-						@include('sale_pos.partials.pos_sidebar')
-					</div>
-				@endif
+				</div>
+				@if(!empty($only_payment)) <div class="overlay"></div> @endif
 			</div>
-		</div>
+		</section>
+		@if ($show_product_browser)
+			<aside class="pos-v2-panel pos-v2-catalog-panel is-mobile-catalogue-collapsed" aria-label="Product browser">
+				@include('sale_pos.partials.pos_sidebar')
+			</aside>
+		@endif
 	</div>
 	@include('sale_pos.partials.pos_form_actions', ['edit' => true])
 	{!! Form::close() !!}
@@ -64,9 +70,6 @@
 <div class="modal fade contact_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
 	@include('contact.create', ['quick_add' => true])
 </div>
-@if(empty($pos_settings['hide_product_suggestion']) && isMobile())
-	@include('sale_pos.partials.mobile_product_suggestions')
-@endif
 <!-- /.content -->
 <div class="modal fade register_details_modal" tabindex="-1" role="dialog" 
 	aria-labelledby="gridSystemModalLabel">
@@ -83,10 +86,19 @@
 
 @include('sale_pos.partials.weighing_scale_modal')
 
+@if (request()->is('pos/*/edit'))
+	@include('sale_pos.partials.display_companion_modal')
+@endif
+
 @stop
 
 @section('javascript')
-	<script src="{{ asset('js/pos.js?v=' . $asset_v) }}"></script>
+	<script src="{{ asset('js/pos.js?v=' . filemtime(public_path('js/pos.js'))) }}"></script>
+	@if (request()->is('pos/*/edit'))
+		<script src="{{ asset('js/customer-display-pos.js?v=' . filemtime(public_path('js/customer-display-pos.js'))) }}"></script>
+		<script src="{{ asset('js/customer-display-companion-pos.js?v=' . filemtime(public_path('js/customer-display-companion-pos.js'))) }}"></script>
+		<script src="{{ asset('js/pos-hospitality.js?v=' . filemtime(public_path('js/pos-hospitality.js'))) }}"></script>
+	@endif
 	<script src="{{ asset('js/printer.js?v=' . $asset_v) }}"></script>
 	<script src="{{ asset('js/product.js?v=' . $asset_v) }}"></script>
 	<script src="{{ asset('js/opening_stock.js?v=' . $asset_v) }}"></script>

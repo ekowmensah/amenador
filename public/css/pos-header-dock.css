@@ -1,0 +1,16 @@
+/* The handle remains available when the POS toolbar is collapsed. */
+.pos-header-dock { position: sticky; top: 0; z-index: 2147483600; }
+.pos-header-dock [hidden] { display: none !important; }
+.pos-header-reveal {
+    display: flex; align-items: center; gap: 7px; min-height: 28px;
+    margin: 0 14px 0 auto; padding: 5px 12px; border: 1px solid #c9d8e9;
+    border-top: 0; border-radius: 0 0 9px 9px; background: #fff;
+    color: #294664; font-size: 11px; font-weight: 700;
+    box-shadow: 0 3px 10px rgba(20, 39, 65, .12); cursor: pointer;
+}
+.pos-header-reveal:hover, .pos-header-reveal:focus-visible { background: #eef5fc; color: #143f78; }
+.pos-header-pin[aria-pressed="true"] { background: rgba(121, 166, 216, .2) !important; }
+.pos-header-pin[aria-pressed="true"] i { transform: rotate(35deg); }
+.pos-header-reveal:focus-visible, .pos-header-pin:focus-visible { outline: 3px solid #7cb1ff; outline-offset: 2px; }
+@media (max-width: 560px) { .pos-header-reveal { min-height: 36px; margin-right: 8px; padding: 7px 12px; } }
+@media print { .pos-header-dock { display: none !important; } }

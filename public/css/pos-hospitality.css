@@ -74,6 +74,15 @@ body.hospitality-pos { --pos-bg:#f2eee7; --pos-surface:#fffdf9; --pos-surface-so
 .hospitality-pos #pos_table tbody tr { background:#fffdf9!important; }
 .hospitality-pos #pos_table tbody td { border-color:#eee4d6!important; }
 .hospitality-pos .pos-cart-product-name { color:#3f3223!important; font-size:13px!important; }
+.hospitality-pos #pos_table .pos-cart-product-copy,
+.hospitality-pos #pos_table .pos-cart-name-wrap { min-width:0; max-width:100%; }
+.hospitality-pos #pos_table .pos-cart-name-wrap { flex:1 1 100%; }
+.hospitality-pos #pos_table .pos-cart-product-name { display:block; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.hospitality-pos .pos-edit-cancel { color:#b52d2d !important; text-decoration:none; }
+.hospitality-pos .pos-edit-cancel:hover, .hospitality-pos .pos-edit-cancel:focus { color:#a32626 !important; text-decoration:none; }
+@media (min-width:768px) {
+    .hospitality-pos #edit_pos_sell_form #pos_table .pos-cart-remove-column { width:6.3%; }
+}
 .hospitality-pos .pos-cart-line-number { background:#f2e7d5; color:#8e6c3d; }
 .hospitality-pos .pos-cart-empty-state { border:1px dashed #ddc8a8; background:#fcf8f0; border-radius:12px; margin:15px 0; min-height:170px; }
 .hospitality-pos .pos-cart-empty-state>span { background:#f1e4cd; color:#9a733e; }
@@ -131,4 +140,21 @@ body.hospitality-pos { --pos-bg:#f2eee7; --pos-surface:#fffdf9; --pos-surface-so
 @media(max-width:380px) {
     .hospitality-pos .pos-mobile-order-tools button { font-size:11px; gap:5px; padding-inline:7px; }
     .hospitality-pos .hospitality-mobile-item-count { font-size:9px; }
+}
+
+/* Keep the entire order reachable above the fixed payment bar on phones. */
+@media(max-width:850px) {
+    .hospitality-pos .pos-v2-cart-body .pos_product_div {
+        height:42vh !important;
+        overflow-x:hidden;
+        overflow-y:auto;
+        -webkit-overflow-scrolling:touch;
+    }
+    .hospitality-pos .pos-v2-shell { padding-bottom:0; }
+    .hospitality-pos .pos-v2-shell .pos-form-actions {
+        position:sticky !important;
+        bottom:0 !important;
+        margin-top:16px;
+        padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+    }
 }

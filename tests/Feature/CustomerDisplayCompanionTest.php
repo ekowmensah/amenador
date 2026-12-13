@@ -28,18 +28,30 @@ class CustomerDisplayCompanionTest extends TestCase
         Schema::create('users', function (Blueprint $table) { $table->id(); $table->integer('business_id'); $table->softDeletes(); });
         Schema::create('business', function (Blueprint $table) { $table->id(); $table->string('name'); $table->text('common_settings')->nullable(); });
         (require database_path('migrations/2026_10_20_120000_create_customer_display_devices_table.php'))->up();
+        Schema::table('customer_display_devices', function (Blueprint $table) { $table->unsignedInteger('location_id')->nullable(); });
         DB::table('users')->insert([['id' => 1, 'business_id' => 1], ['id' => 2, 'business_id' => 2]]);
         DB::table('business')->insert([['id' => 1, 'name' => 'First business', 'common_settings' => '{"pos_layout":"hardware"}'],
             ['id' => 2, 'name' => 'Second business', 'common_settings' => '{}']]);
         Gate::swap(new \Illuminate\Auth\Access\Gate($this->app, function () { return auth()->user(); }));
         Gate::before(function ($user) { return $user->id === 1; });
         Route::middleware(['web', 'auth'])->prefix('_display-test')->group(function () {
+            Route::get('browser', [\App\Http\Controllers\SellPosController::class, 'customerDisplay']);
             foreach (['code', 'publish', 'status', 'revoke'] as $action) {
                 Route::post($action, [CustomerDisplayCompanionController::class, $action]);
             }
         });
         $this->companion = app(CustomerDisplayCompanion::class);
         $this->register = str_repeat('a', 64);
+    }
+
+    public function test_user_who_can_edit_sales_can_use_customer_displays(): void
+    {
+        $this->login();
+        Gate::swap(new \Illuminate\Auth\Access\Gate($this->app, function () { return auth()->user(); }));
+        Gate::before(function ($user, $ability) { return $ability === 'sell.update'; });
+
+        $this->postJson('/_display-test/status', ['register' => $this->register])->assertOk();
+        $this->get('/_display-test/browser')->assertOk()->assertSee('display-layout-hardware');
     }
 
     private function login(): void

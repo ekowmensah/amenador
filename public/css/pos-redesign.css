@@ -2090,11 +2090,9 @@ body.lockscreen #scrollable-container {
 }
 
 .pos-product-stock {
-    position: absolute;
-    z-index: 2;
-    top: 8px;
-    right: 8px;
-    max-width: calc(100% - 16px);
+    position: static;
+    align-self: center;
+    max-width: 100%;
     overflow: hidden;
     padding: 4px 7px;
     border: 1px solid #eaf2ff;

@@ -14,6 +14,7 @@
 
 @php
     $whitelist = ['127.0.0.1', '::1'];
+    $modern_pos = request()->is('pos/create') || request()->is('pos/*/edit');
     $selected_pos_layout = $pos_layout_key ?? session('business.common_settings.pos_layout', 'restaurant');
     if (!array_key_exists($selected_pos_layout ?? '', config('pos_layouts'))) {
         $selected_pos_layout = 'restaurant';
@@ -55,14 +56,18 @@
         <link rel="stylesheet" href="{{ asset('css/app-workspace.css?v=' . filemtime(public_path('css/app-workspace.css'))) }}">
         <link rel="stylesheet" href="{{ asset('css/list-tables.css?v=' . filemtime(public_path('css/list-tables.css'))) }}">
     @endif
-    @if (request()->is('pos/create'))
+    @if ($modern_pos)
         <link rel="stylesheet" href="{{ asset('css/pos-hospitality.css?v=' . filemtime(public_path('css/pos-hospitality.css'))) }}">
         <link rel="stylesheet" href="{{ asset('css/pos-retail.css?v=' . filemtime(public_path('css/pos-retail.css'))) }}">
+        <link rel="stylesheet" href="{{ asset('css/pos-header-dock.css?v=' . filemtime(public_path('css/pos-header-dock.css'))) }}">
+    @endif
+    @if ($pos_layout)
+        <link rel="stylesheet" href="{{ asset('css/pos-checkout-controls.css?v=' . filemtime(public_path('css/pos-checkout-controls.css'))) }}">
     @endif
 
 </head>
 <body
-    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 skin-{{ session('business.theme_color', 'primary') ?: 'primary' }} @if (request()->is('pos/create')) hospitality-pos pos-layout-{{ $selected_pos_layout }} @endif @if ($pos_layout) hold-transition lockscreen @else app-workspace hold-transition sidebar-mini @endif" >
+    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 skin-{{ session('business.theme_color', 'primary') ?: 'primary' }} @if ($modern_pos) hospitality-pos pos-layout-{{ $selected_pos_layout }} @endif @if ($pos_layout) hold-transition lockscreen @else app-workspace hold-transition sidebar-mini @endif" >
     <div class="tw-flex">
         <script type="text/javascript">
             if (localStorage.getItem("upos_sidebar_collapse") == 'true') {

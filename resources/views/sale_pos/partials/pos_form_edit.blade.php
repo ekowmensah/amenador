@@ -208,7 +208,7 @@
 					<th class="text-center col-md-2">
 						@lang('sale.subtotal')
 					</th>
-					<th class="text-center"><i class="fas fa-times" aria-hidden="true"></i></th>
+					<th class="pos-cart-remove-column text-center"><i class="fas fa-times" aria-hidden="true"></i></th>
 				</tr>
 			</thead>
 			<tbody>

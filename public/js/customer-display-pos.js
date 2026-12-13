@@ -16,7 +16,24 @@
         var display = null;
         var screenDetails = null;
         var shuttingDown = false;
-        var windowName = 'customer-display-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        var channel;
+        try {
+            channel = sessionStorage.getItem('pos_customer_display_channel');
+            if (!channel) {
+                channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+                sessionStorage.setItem('pos_customer_display_channel', channel);
+            }
+        } catch (error) {
+            channel = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        }
+        var windowName = 'customer-display-' + channel;
+        function displayUrl() {
+            var url = new URL(button.dataset.url, window.location.href);
+            var locationId = document.getElementById('location_id');
+            if (locationId && locationId.value) url.searchParams.set('location_id', locationId.value);
+            url.searchParams.set('channel', channel);
+            return url;
+        }
         function targetScreen() {
             if (!screenDetails) return window.screen;
             return Array.from(screenDetails.screens).find(function (screen) {
@@ -50,10 +67,7 @@
             if (shuttingDown) return;
             if (!display || display.closed) {
                 var screen = targetScreen();
-                var displayUrl = new URL(button.dataset.url, window.location.href);
-                var locationId = document.getElementById('location_id');
-                if (locationId && locationId.value) displayUrl.searchParams.set('location_id', locationId.value);
-                display = window.open(displayUrl.toString(), windowName,
+                display = window.open(displayUrl().toString(), windowName,
                     'popup=yes,fullscreen=yes,left=' + (screen.availLeft || 0) + ',top=' + (screen.availTop || 0) +
                     ',width=' + screen.availWidth + ',height=' + screen.availHeight);
             }
@@ -107,7 +121,14 @@
             detectScreens(true);
         });
         window.addEventListener('message', function (event) {
-            if (event.origin === window.location.origin && event.source === display && event.data && event.data.type === 'pos-customer-ready') {
+            if (event.origin === window.location.origin && event.source && event.data && event.data.type === 'pos-customer-ready' &&
+                event.data.channel === channel && (!display || display.closed || event.source === display)) {
+                display = event.source;
+                var desiredLocation = displayUrl().searchParams.get('location_id') || '';
+                if ((event.data.locationId || '') !== desiredLocation) {
+                    display.location.replace(displayUrl().toString());
+                    return;
+                }
                 send();
                 if (!event.data.configured) placeDisplay();
             }
@@ -120,17 +141,18 @@
         window.setInterval(send, 500);
         window.addEventListener('pagehide', function () {
             shuttingDown = true;
-            if (display && !display.closed) display.close();
         });
         window.addEventListener('pageshow', function (event) {
             if (event.persisted) {
                 shuttingDown = false;
-                if (autoOpen && !desktopAutomatic) { openDisplay(false); detectScreens(false); }
+                if (autoOpen && !desktopAutomatic) {
+                    setTimeout(function () { if (!display || display.closed) openDisplay(false); detectScreens(false); }, 1500);
+                }
             }
         });
         if (autoOpen && !desktopAutomatic) {
-            openDisplay(false);
-            detectScreens(false);
+            // Give an existing customer window time to reconnect before opening another.
+            setTimeout(function () { if (!display || display.closed) openDisplay(false); detectScreens(false); }, 1500);
         }
     });
 })(jQuery);

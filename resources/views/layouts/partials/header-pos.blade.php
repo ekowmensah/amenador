@@ -16,7 +16,13 @@
 
 <input type="hidden" name="transaction_sub_type" id="transaction_sub_type" value="{{ $transaction_sub_type }}">
 
-<div class="clean-pos-toolbar no-print">
+@if (request()->is('pos/create'))
+<div class="pos-header-dock no-print" id="pos-header-dock">
+    <button type="button" class="pos-header-reveal" id="pos-header-reveal" aria-controls="pos-header-toolbar" aria-expanded="false" hidden>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i><span>Show toolbar</span>
+    </button>
+@endif
+<div class="clean-pos-toolbar no-print" id="pos-header-toolbar">
     <input type="hidden" id="pos_redirect_url" value="{{ $pos_redirect_url }}">
 
     <div class="clean-pos-location">
@@ -41,6 +47,11 @@
 
     <nav class="clean-pos-actions" aria-label="POS navigation">
         @if (request()->is('pos/create'))
+            <button type="button" id="pos-header-pin" class="clean-pos-action pos-header-pin" aria-pressed="false" title="Pin toolbar" aria-label="Pin toolbar">
+                <i class="fas fa-thumbtack" aria-hidden="true"></i><span>Pin</span>
+            </button>
+        @endif
+        @if (request()->is('pos/create') || request()->is('pos/*/edit'))
             <button type="button" id="open-customer-display" class="clean-pos-action"
                 data-url="{{ route('pos.customer-display') }}" title="Open customer display" aria-label="Open customer display">
                 <i class="fas fa-desktop" aria-hidden="true"></i><span>Customer display</span>
@@ -106,5 +117,8 @@
         </div>
     </nav>
 </div>
+@if (request()->is('pos/create'))
+</div>
+@endif
 
 <div class="modal fade" id="service_staff_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>

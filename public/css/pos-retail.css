@@ -71,23 +71,23 @@ body.pos-layout-general, body.pos-layout-hardware { --pos-primary:var(--retail-a
 .pos-layout-hardware .pos-v2-catalog-panel #product_list_body { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .pos-layout-hardware .pos-v2-workspace--cart-only { grid-template-columns:minmax(0,1fr); }
 @media(max-width:850px){.pos-layout-hardware .pos-v2-workspace{grid-template-columns:minmax(0,1fr)}.pos-layout-hardware .pos-v2-catalog-panel{order:-1}}
-/* Keep every desktop preset at three columns, or four on wide displays. */
+/* Compact, uniform catalogue cards on desktop. */
 @media(min-width:851px) {
     .hospitality-pos .pos-v2-catalog-panel #product_list_body {
-        grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:max-content; align-items:start; gap:7px;
+        grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:118px; align-items:stretch; gap:7px;
     }
-    .hospitality-pos .pos-v2-catalog-panel .product_list { width:100%!important; min-width:0; height:auto!important; min-height:0; margin:0; align-self:start; }
+    .hospitality-pos .pos-v2-catalog-panel .product_list { width:100%!important; min-width:0; height:118px!important; min-height:0; margin:0; align-self:stretch; }
     .hospitality-pos .pos-v2-catalog-panel .pos-modern-product {
         position:relative; display:grid; grid-template-rows:52px auto; aspect-ratio:auto;
-        height:auto!important; min-height:0; width:100%; margin:0; padding:6px; overflow:hidden;
+        height:100%!important; min-height:0; width:100%; margin:0; padding:6px; overflow:hidden;
     }
     .hospitality-pos .pos-v2-catalog-panel .pos-modern-product .image-container {
         height:52px; min-height:0!important; background-size:contain!important; background-repeat:no-repeat!important; background-position:center;
     }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-copy { min-height:0!important; min-width:0; padding:6px 3px!important; gap:4px; }
-    .hospitality-pos .pos-v2-catalog-panel .pos-product-name { font-size:clamp(11px,1vw,14px); line-height:1.25; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-name { display:block; overflow:hidden; font-size:11px; line-height:1.25; white-space:nowrap; text-overflow:ellipsis; }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-sku { display:none; }
-    .hospitality-pos .pos-v2-catalog-panel .pos-product-price { font-size:clamp(11px,1vw,15px); white-space:normal; overflow-wrap:anywhere; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-price { min-width:0; overflow:hidden; font-size:12px; white-space:nowrap; text-overflow:ellipsis; }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-meta::after { width:18px; height:18px; font-size:14px; flex-shrink:0; }
 }
 /* Compact mobile tiles: small thumbnails, readable names and prices. */
@@ -108,8 +108,8 @@ body.pos-layout-general, body.pos-layout-hardware { --pos-primary:var(--retail-a
         text-align:start; align-items:stretch;
     }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-name {
-        font-size:12px; line-height:1.3; font-weight:600; white-space:normal;
-        display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+        display:block; overflow:hidden; font-size:11px; line-height:1.3; font-weight:600;
+        white-space:nowrap; text-overflow:ellipsis;
     }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-price { font-size:12px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; }
     .hospitality-pos .pos-v2-catalog-panel .pos-product-meta { gap:0; }
@@ -130,4 +130,26 @@ body.pos-layout-general, body.pos-layout-hardware { --pos-primary:var(--retail-a
     .hospitality-pos .pos-v2-catalog-panel .product_list { height:80px; min-height:80px; }
     .hospitality-pos .pos-v2-catalog-panel #product_list_body { grid-template-columns:minmax(0,1fr); }
     .hospitality-pos .pos-v2-catalog-panel .pos-modern-product { height:80px!important; grid-template-columns:40px minmax(0,1fr); gap:3px 10px; }
+}
+
+.hospitality-pos .pos-v2-catalog-panel .pos-product-meta { position:relative; justify-content:center; width:100%; }
+.hospitality-pos .pos-v2-catalog-panel .pos-product-price { display:block; flex:1 1 auto; min-width:0; text-align:center; }
+@media(min-width:851px) {
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-meta { padding:0 20px; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-meta::after { position:absolute; right:0; }
+}
+
+/* Keep the stock quantity under the price within every catalogue tile. */
+.hospitality-pos .pos-v2-catalog-panel .pos-product-stock {
+    position:static; align-self:center; max-width:100%; padding:2px 5px; line-height:1.2; text-align:center;
+}
+@media(min-width:851px) {
+    .hospitality-pos .pos-v2-catalog-panel #product_list_body { grid-auto-rows:136px; }
+    .hospitality-pos .pos-v2-catalog-panel .product_list { height:136px!important; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-copy { gap:3px; }
+}
+@media(max-width:850px) {
+    .hospitality-pos .pos-v2-catalog-panel .pos-modern-product { grid-template-rows:minmax(0,1fr); grid-template-areas:"image copy"; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-copy { gap:3px; }
+    .hospitality-pos .pos-v2-catalog-panel .pos-product-stock { align-self:center; }
 }

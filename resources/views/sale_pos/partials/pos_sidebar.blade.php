@@ -1,7 +1,7 @@
 <div class="pos-catalog-heading">
     <div>
-        <span class="pos-catalog-eyebrow">{{ request()->is('pos/create') ? $pos_preset['eyebrow'] : 'Quick selection' }}</span>
-        <h3>{{ request()->is('pos/create') ? $pos_preset['catalogue'] : 'Product catalogue' }}</h3>
+        <span class="pos-catalog-eyebrow">{{ isset($pos_preset) ? $pos_preset['eyebrow'] : 'Quick selection' }}</span>
+        <h3>{{ isset($pos_preset) ? $pos_preset['catalogue'] : 'Product catalogue' }}</h3>
     </div>
     <div class="pos-catalog-heading-actions">
         <span class="pos-catalog-ready"><i class="fas fa-circle"></i> Ready to add</span>
@@ -13,9 +13,7 @@
     </div>
 </div>
 
-@if (request()->is('pos/create'))
-    <div class="pos-customer-search-bar"></div>
-    <div class="hospitality-search-slot" data-placeholder="{{ $pos_preset['search'] }}" data-empty="{{ $pos_preset['empty'] }}" data-hint="{{ $pos_preset['hint'] }}" data-icon="{{ $pos_preset['icon'] }}"></div>
+@if (isset($pos_preset))
     <div class="pos-mobile-order-tools">
         <button type="button" id="pos-mobile-catalogue-toggle" aria-expanded="false" aria-controls="pos-mobile-catalogue-content">
             <i class="fas fa-th-large" aria-hidden="true"></i><span>Browse products</span><i class="fas fa-chevron-down pos-mobile-toggle-arrow" aria-hidden="true"></i>
@@ -231,6 +229,6 @@
     <span><i class="fas fa-mouse-pointer"></i> Select a product to add it</span>
     <span><i class="fas fa-arrows-alt-v"></i> Scroll for more</span>
 </div>
-@if (request()->is('pos/create'))
+@if (isset($pos_preset))
     </div>
 @endif

@@ -1892,6 +1892,7 @@ $(document).ready(function() {
                             //Displays list of recent transactions
                             if (typeof get_recent_transactions !== 'undefined') {
                                 get_recent_transactions('final', $('div#tab_final'));
+                                get_recent_transactions('quotation', $('div#tab_quotation'));
                                 get_recent_transactions('draft', $('div#tab_draft'));
                             }
                             if (is_suspended) {

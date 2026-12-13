@@ -32,14 +32,14 @@
 @endphp
 
 		@if( ($edit_price || $edit_discount) && empty($is_direct_sell) )
-		<div title="@lang('lang_v1.pos_edit_product_price_help')" style="display: inline">
-		<span class="text-link text-info cursor-pointer pos-cart-product-name" data-toggle="modal" data-target="#row_edit_product_price_modal_{{$row_count}}">
+		<div class="pos-cart-name-wrap" title="@lang('lang_v1.pos_edit_product_price_help')">
+		<span class="text-link text-info cursor-pointer pos-cart-product-name" title="{{ $product_name }}" data-toggle="modal" data-target="#row_edit_product_price_modal_{{$row_count}}">
 			{!! $product_name !!}
 			&nbsp;<i class="fa fa-info-circle"></i>
 		</span>
 		</div>
 		@else
-			<span class="pos-cart-product-name">{!! $product_name !!}</span>
+			<span class="pos-cart-product-name" title="{{ $product_name }}">{!! $product_name !!}</span>
 		@endif
 		<span class="pos-cart-product-sku">SKU: {{ $product->sub_sku }}</span>
 	<!--	<img src="@if(count($product->media) > 0)

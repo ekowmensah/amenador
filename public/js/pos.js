@@ -889,6 +889,21 @@ $(document).ready(function () {
         });
     });
 
+    // Leave an existing sale unchanged when cancelling an edit.
+    $(document).on('click', 'a.pos-edit-cancel', function (event) {
+        event.preventDefault();
+        var destination = this.href;
+        swal({
+            title: 'Discard changes to this sale?',
+            text: 'The saved sale will remain unchanged.',
+            icon: 'warning',
+            buttons: true,
+            dangerMode: true,
+        }).then(function (confirmed) {
+            if (confirmed) window.location.assign(destination);
+        });
+    });
+
     //Save invoice as draft
     $('button#pos-draft').click(function () {
         //Check if product is present or not.

@@ -158,7 +158,7 @@ class SellPosController extends Controller
     public function customerDisplay()
     {
         $business_id = request()->session()->get('user.business_id');
-        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && auth()->user()->can('repair.create')))) {
+        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || auth()->user()->can('sell.update') || auth()->user()->can('edit_pos_payment') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && (auth()->user()->can('repair.create') || auth()->user()->can('repair.update'))))) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -1110,6 +1110,7 @@ class SellPosController extends Controller
         //Added check because $users is of no use if enable_contact_assign if false
         $users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
         $only_payment = request()->segment(2) == 'payment';
+        $pos_layout_key = \App\Utils\PosLayout::resolve($business_details, $business_location);
 
         return view('sale_pos.edit')
             ->with(compact('business_details', 'taxes', 'payment_types', 'walk_in_customer',
@@ -1118,7 +1119,7 @@ class SellPosController extends Controller
                 'brands', 'accounts', 'waiters', 'redeem_details', 'edit_price', 'edit_discount',
                 'shipping_statuses', 'warranties', 'sub_type', 'pos_module_data', 'invoice_schemes',
                 'default_invoice_schemes', 'invoice_layouts', 'featured_products', 'customer_due',
-                'users', 'only_payment'));
+                'users', 'only_payment', 'pos_layout_key'));
     }
 
     /**
@@ -1886,7 +1887,9 @@ class SellPosController extends Controller
         $transactions = $query->orderBy('transactions.created_at', 'desc')
             ->groupBy('transactions.id')
             ->select('transactions.*')
-            ->with(['contact', 'table'])
+            ->with(['contact', 'table', 'sell_lines' => function ($lines) {
+                $lines->whereNull('parent_sell_line_id');
+            }, 'sell_lines.product.unit', 'sell_lines.variations', 'sell_lines.sub_unit'])
             ->limit(10)
             ->get();
 

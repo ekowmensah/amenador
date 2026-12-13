@@ -16,7 +16,9 @@ class CustomerDisplayCompanionController extends Controller
         $business = (int) $request->session()->get('user.business_id');
         abort_unless($business && (int) $request->user()->business_id === $business, 403);
         abort_unless($request->user()->can('superadmin') || $request->user()->can('sell.create') ||
-            (app(ModuleUtil::class)->hasThePermissionInSubscription($business, 'repair_module') && $request->user()->can('repair.create')), 403);
+            $request->user()->can('sell.update') || $request->user()->can('edit_pos_payment') ||
+            (app(ModuleUtil::class)->hasThePermissionInSubscription($business, 'repair_module') &&
+                ($request->user()->can('repair.create') || $request->user()->can('repair.update'))), 403);
         $request->validate(['register' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/']]);
 
         return [$business, (int) $request->user()->id, $request->input('register')];

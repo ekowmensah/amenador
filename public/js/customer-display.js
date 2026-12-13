@@ -4,6 +4,9 @@
     var previous = '';
     var configured = false;
     var fullscreenAttempted = false;
+    var displayParameters = new URLSearchParams(window.location.search);
+    var channel = displayParameters.get('channel') || '';
+    var locationId = displayParameters.get('location_id') || '';
     var byId = function (id) { return document.getElementById(id); };
     function clear() {
         byId('order-items').replaceChildren();
@@ -77,8 +80,7 @@
         byId('display-fullscreen').hidden = !!document.fullscreenElement;
     });
     function requestOrder() {
-        if (window.opener && window.opener.closed) { window.close(); return; }
-        if (window.opener) window.opener.postMessage({type: 'pos-customer-ready', configured: configured}, window.location.origin);
+        if (window.opener && !window.opener.closed) window.opener.postMessage({type: 'pos-customer-ready', configured: configured, channel: channel, locationId: locationId}, window.location.origin);
         if (lastUpdate && Date.now() - lastUpdate > 5000) { clear(); lastUpdate = 0; }
     }
     if (window.amenadorDisplay) {

@@ -81,6 +81,9 @@
                     <i class="fas fa-times" aria-hidden="true"></i><span>@lang('sale.cancel')</span>
                 </button>
             @else
+                <a href="{{ action([\App\Http\Controllers\SellPosController::class, 'create']) }}" class="pos-v2-action-button pos-v2-action-button--danger pos-edit-cancel">
+                    <i class="fas fa-times" aria-hidden="true"></i><span>@lang('sale.cancel')</span>
+                </a>
                 <button type="button" class="pos-v2-action-button pos-v2-action-button--danger hide" id="pos-delete"
                     @if (!empty($only_payment)) disabled @endif>
                     <i class="fas fa-trash-alt" aria-hidden="true"></i><span>@lang('messages.delete')</span>
