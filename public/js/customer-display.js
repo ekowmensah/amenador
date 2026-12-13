@@ -9,6 +9,7 @@
     var scrollTimer = null;
     var previousItems = '';
     var itemCount = 0;
+    var hasItemDetails = false;
     var autoScroll = true;
     var displayParameters = new URLSearchParams(window.location.search);
     var channel = displayParameters.get('channel') || '';
@@ -19,8 +20,8 @@
     function fitOrderItems() {
         orderItems.classList.remove('is-compact');
         if (itemCount && orderItems.clientHeight > 0 && orderItems.scrollHeight > orderItems.clientHeight + 1) {
-            var height = Math.max(12, Math.min(42, Math.floor(orderItems.clientHeight / itemCount)));
-            var fontSize = Math.max(9, Math.min(17, Math.floor(height * 0.65)));
+            var height = Math.max(hasItemDetails ? 24 : 12, Math.min(42, Math.floor(orderItems.clientHeight / itemCount)));
+            var fontSize = hasItemDetails ? Math.max(10, Math.min(16, Math.floor((height - 3) / 2))) : Math.max(9, Math.min(17, Math.floor(height * 0.65)));
             orderItems.style.setProperty('--compact-row-height', height + 'px');
             orderItems.style.setProperty('--compact-font-size', fontSize + 'px');
             orderItems.classList.add('is-compact');
@@ -49,6 +50,7 @@
         clearTimeout(scrollTimer);
         previousItems = '';
         itemCount = 0;
+        hasItemDetails = false;
         processingShownAt = 0;
         byId('order-items').replaceChildren();
         byId('empty-order').hidden = false;
@@ -110,13 +112,25 @@
         }
         byId('order-amount-heading').textContent = symbol ? 'AMOUNT (' + symbol + ')' : 'AMOUNT';
         var oldScrollTop = orderItems.scrollTop;
+        var showItemDetails = order.show_item_details !== false;
+        hasItemDetails = showItemDetails && order.items.some(function (item) { return !!(item.lot_number || item.expiry_date); });
+        orderItems.classList.toggle('has-details', hasItemDetails);
         var fragment = document.createDocumentFragment();
         order.items.forEach(function (item, index) {
             var row = document.createElement('div'); row.className = 'order-item';
             var name = document.createElement('div');
             var sequence = document.createElement('small'); sequence.textContent = String(index + 1).padStart(2, '0');
+            var copy = document.createElement('div'); copy.className = 'order-item-copy';
             var label = document.createElement('strong'); label.textContent = item.name; label.title = item.name;
-            name.append(sequence, label); row.append(name);
+            copy.append(label);
+            var details = [];
+            if (showItemDetails && item.expiry_date) details.push('Expires: ' + item.expiry_date);
+            if (showItemDetails && item.lot_number) details.push('Batch: ' + item.lot_number);
+            if (details.length) {
+                var meta = document.createElement('span'); meta.className = 'order-item-meta';
+                meta.textContent = details.join(' · '); meta.title = meta.textContent; copy.append(meta);
+            }
+            name.append(sequence, copy); row.append(name);
             var quantity = document.createElement('span'); quantity.textContent = item.quantity; row.append(quantity);
             var amount = document.createElement('span'); amount.className = 'order-item-amount';
             var formatted = String(item.amount == null ? '' : item.amount);

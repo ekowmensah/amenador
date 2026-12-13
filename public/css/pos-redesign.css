@@ -90,8 +90,8 @@ body.lockscreen #toast-container.toast-top-full-width {
 .clean-pos-actions > * { flex-shrink:0; }
 .clean-pos-action { min-height:40px; justify-content:center; gap:7px; padding:7px 11px; border:0; border-radius:9px; background:transparent; color:#1557b0; font-size:12px; font-weight:750; white-space:nowrap; }
 .clean-pos-action i { color:#1557b0; font-size:15px; }
-#customer-display-scroll-toggle::after { content:''; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#32b875; box-shadow:0 0 0 2px #32b87533; }
-#customer-display-scroll-toggle[aria-pressed="false"]::after { background:#e27a55; box-shadow:0 0 0 2px #e27a5533; }
+#customer-display-scroll-toggle::after, #customer-display-details-toggle::after { content:''; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#32b875; box-shadow:0 0 0 2px #32b87533; }
+#customer-display-scroll-toggle[aria-pressed="false"]::after, #customer-display-details-toggle[aria-pressed="false"]::after { background:#e27a55; box-shadow:0 0 0 2px #e27a5533; }
 .clean-pos-action:hover,.clean-pos-action:focus { background:#f5f8ff; color:#1557b0; text-decoration:none; }
 .clean-pos-action-danger i { color:#dc3f3f; }
 .clean-pos-more { position:relative; }

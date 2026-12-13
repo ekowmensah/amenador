@@ -59,6 +59,9 @@
             <button type="button" id="customer-display-scroll-toggle" class="clean-pos-action" aria-pressed="true" title="Customer display auto-scroll: on" aria-label="Customer display auto-scroll: on">
                 <i class="fas fa-arrows-alt-v" aria-hidden="true"></i><span>Auto-scroll: On</span>
             </button>
+            <button type="button" id="customer-display-details-toggle" class="clean-pos-action clean-pos-secondary" aria-pressed="true" title="Customer display product details: on" aria-label="Customer display product details: on">
+                <i class="fas fa-info-circle" aria-hidden="true"></i><span>Item details: On</span>
+            </button>
             <button type="button" class="clean-pos-action clean-pos-secondary" data-toggle="modal" data-target="#display-companion-modal" title="Desktop customer display" aria-label="Desktop customer display">
                 <i class="fas fa-link" aria-hidden="true"></i><span>Display app</span>
             </button>

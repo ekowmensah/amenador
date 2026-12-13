@@ -6,8 +6,11 @@
         var autoOpenSetting = document.getElementById('customer-display-auto-open');
         var autoOpen = !autoOpenSetting || autoOpenSetting.value === '1';
         var scrollToggle = document.getElementById('customer-display-scroll-toggle');
+        var detailsToggle = document.getElementById('customer-display-details-toggle');
         var autoScroll = true;
+        var showDetails = true;
         try { autoScroll = localStorage.getItem('pos-customer-display-auto-scroll') !== 'off'; } catch (error) { /* Use the default for this session. */ }
+        try { showDetails = localStorage.getItem('pos-customer-display-item-details') !== 'off'; } catch (error) { /* Use the default for this session. */ }
         function updateScrollToggle() {
             if (!scrollToggle) return;
             var label = 'Customer display auto-scroll: ' + (autoScroll ? 'on' : 'off');
@@ -22,6 +25,22 @@
             autoScroll = !autoScroll;
             try { localStorage.setItem('pos-customer-display-auto-scroll', autoScroll ? 'on' : 'off'); } catch (error) { /* Keep the choice until this page closes. */ }
             updateScrollToggle();
+            send();
+        });
+        function updateDetailsToggle() {
+            if (!detailsToggle) return;
+            var label = 'Customer display product details: ' + (showDetails ? 'on' : 'off');
+            detailsToggle.setAttribute('aria-pressed', String(showDetails));
+            detailsToggle.setAttribute('aria-label', label);
+            detailsToggle.title = label;
+            var text = detailsToggle.querySelector('span');
+            if (text) text.textContent = 'Item details: ' + (showDetails ? 'On' : 'Off');
+        }
+        updateDetailsToggle();
+        if (detailsToggle) detailsToggle.addEventListener('click', function () {
+            showDetails = !showDetails;
+            try { localStorage.setItem('pos-customer-display-item-details', showDetails ? 'on' : 'off'); } catch (error) { /* Keep the choice until this page closes. */ }
+            updateDetailsToggle();
             send();
         });
         var companionEnabled = false;
@@ -141,7 +160,13 @@
             $('#pos_table tbody tr.product_row').each(function () {
                 var row = $(this);
                 var name = row.find('.pos-cart-product-name').first().text().trim();
-                items.push({name: name || 'Item', quantity: __number_f(number('input.pos_quantity', row)), amount: money(number('input.pos_line_total', row))});
+                var item = {name: name || 'Item', quantity: __number_f(number('input.pos_quantity', row)), amount: money(number('input.pos_line_total', row))};
+                var selectedLot = this.querySelector ? this.querySelector('select.lot_number option:checked') : null;
+                if (selectedLot && selectedLot.value) {
+                    if (selectedLot.dataset.displayLot) item.lot_number = selectedLot.dataset.displayLot;
+                    if (selectedLot.dataset.displayExpiry) item.expiry_date = selectedLot.dataset.displayExpiry;
+                }
+                items.push(item);
                 row.find('.product_modifier').each(function () {
                     var modifier = $(this);
                     var label = modifier.clone().children().remove().end().text().split('(')[0].trim();
@@ -176,7 +201,7 @@
                     change: money(Math.max(0, number('#change_return')))
                 };
             }
-            order = Object.assign({}, order, {auto_scroll: autoScroll});
+            order = Object.assign({}, order, {auto_scroll: autoScroll, show_item_details: showDetails});
             lastOrder = order;
             if (display && !display.closed) display.postMessage({type: 'pos-customer-order', order: order}, window.location.origin);
             if (companionEnabled) document.dispatchEvent(new CustomEvent('pos-customer-snapshot', {detail: order}));
@@ -242,7 +267,7 @@
         }
         document.addEventListener('pos-customer-payment-complete', function (event) { showResult('complete', event.detail); });
         document.addEventListener('pos-customer-payment-failed', function (event) { showResult(event.detail && event.detail.confirmed ? 'failed' : 'unconfirmed', event.detail); });
-        $(document).on('input change', '#pos_table input, #final_total_input', function () { setTimeout(send, 0); });
+        $(document).on('input change', '#pos_table input, #pos_table select.lot_number, #final_total_input', function () { setTimeout(send, 0); });
         var orderRows = document.querySelector('#pos_table tbody');
         if (orderRows) new MutationObserver(function () { setTimeout(send, 0); }).observe(orderRows, {childList: true});
         // Also catches programmatic value changes, removals and form resets.

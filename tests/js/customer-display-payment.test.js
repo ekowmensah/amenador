@@ -12,11 +12,12 @@ function setup(storage = {}) {
     const state = {items: true, total: 100, entered: 40, balance: 60, change: 0};
     const popup = {closed: false, messages: [], postMessage(value) { this.messages.push(value); }, focus() {}, moveTo() {}, resizeTo() {}};
     const button = {dataset: {url: 'http://localhost/display'}, addEventListener(name, fn) { handlers['button:' + name] = fn; }};
-    const doc = {getElementById(id) { return id === 'open-customer-display' ? button : null; }, querySelector() { return null; },
+    const toggle = {setAttribute() {}, querySelector() { return {}; }, addEventListener(name, fn) { handlers['details:' + name] = fn; }};
+    const doc = {getElementById(id) { return id === 'open-customer-display' ? button : id === 'customer-display-details-toggle' ? toggle : null; }, querySelector() { return null; },
         addEventListener(name, fn) { handlers['document:' + name] = fn; }, dispatchEvent() {}};
     const win = {location: {href: 'http://localhost/pos/create', origin: 'http://localhost'}, screen: {},
         addEventListener() {}, setInterval() {}, open() { return popup; }};
-    const row = {};
+    const row = {dataset: {displaySku: 'SKU-1'}, querySelector() { return state.lot || null; }};
     function collection(selector, context) {
         const obj = {
             length: selector === '#pos_table tbody tr.product_row' || selector === '.product_modifier' ? 0 : 1,
@@ -32,7 +33,7 @@ function setup(storage = {}) {
     }
     function $(arg) { if (typeof arg === 'function') return arg(); return collection(arg, arg); }
     const ctx = {window: win, document: doc, jQuery: $, URL, Uint8Array, crypto: {getRandomValues: a => a.fill(7)},
-        sessionStorage: {getItem: k => storage[k], setItem: (k, v) => { storage[k] = v; }, removeItem: k => { delete storage[k]; }}, localStorage: {getItem: () => null},
+        sessionStorage: {getItem: k => storage[k], setItem: (k, v) => { storage[k] = v; }, removeItem: k => { delete storage[k]; }}, localStorage: {getItem: k => storage[k], setItem: (k, v) => { storage[k] = v; }},
         Date: class extends Date { static now() { return now; } },
         setTimeout(fn, delay) { const timer = {fn, due: now + (delay || 0), cancelled: false}; timers.push(timer); return timer; }, clearTimeout(timer) { if (timer) timer.cancelled = true; },
         __read_number: el => el.value(), __number_uf: value => Number(value) || 0, __number_f: String,
@@ -44,6 +45,22 @@ function setup(storage = {}) {
     function last() { return popup.messages.filter(message => message.type === 'pos-customer-order').at(-1).order; }
     return {state, handlers, timers, flush, advance, last, storage};
 }
+
+test('selected batch and expiry follow the item details toggle', () => {
+    const app = setup();
+    app.state.lot = {value: '12', dataset: {displayLot: 'B-7', displayExpiry: '31/12/2027'}};
+    app.handlers['details:click']();
+    assert.equal(app.last().show_item_details, false);
+    assert.equal(app.storage['pos-customer-display-item-details'], 'off');
+    app.handlers['details:click']();
+    assert.equal(app.last().show_item_details, true);
+    assert.equal(app.last().items[0].sku, undefined);
+    assert.equal(app.last().items[0].lot_number, 'B-7');
+    assert.equal(app.last().items[0].expiry_date, '31/12/2027');
+    app.state.lot = {value: '', dataset: {displayLot: 'not selected'}};
+    app.handlers['details:click']();
+    assert.equal(app.last().items[0].lot_number, undefined);
+});
 
 test('checkout snapshots disappear on cancel and confirm only after success', () => {
     const app = setup();

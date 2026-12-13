@@ -7,7 +7,7 @@ const path = require('node:path');
 test('display keeps processing visible for two seconds after receiving it', () => {
     let now = 10000;
     const timers = [], handlers = {}, elements = {};
-    function element() { return { textContent: '', hidden: false, dataset: {}, style: {setProperty() {}}, classList: {add() {}, remove() {}}, append() { }, replaceChildren() { }, addEventListener() { } }; }
+    function element() { return { textContent: '', hidden: false, dataset: {}, style: {setProperty() {}}, classList: {add() {}, remove() {}, toggle() {}}, append() { }, replaceChildren() { }, addEventListener() { } }; }
     const document = {
         body: { dataset: {} }, documentElement: {}, getElementById(id) { return elements[id] ||= element(); },
         createElement: element, createDocumentFragment: element, addEventListener() { }
@@ -44,7 +44,7 @@ test('display keeps processing visible for two seconds after receiving it', () =
 
 test('long baskets cycle through pages and preserve position on payment updates', () => {
     const handlers = {}, elements = {}, timers = [];
-    function element() { return { textContent: '', children: [], hidden: false, dataset: {}, scrollTop: 0, scrollHeight: 0, clientHeight: 0, style: {setProperty(name, value) { this[name] = value; }}, classList: {values: new Set(), add(name) { this.values.add(name); }, remove(name) { this.values.delete(name); }},
+    function element() { return { textContent: '', children: [], hidden: false, dataset: {}, scrollTop: 0, scrollHeight: 0, clientHeight: 0, style: {setProperty(name, value) { this[name] = value; }}, classList: {values: new Set(), add(name) { this.values.add(name); }, remove(name) { this.values.delete(name); }, toggle(name, on) { if (on) this.add(name); else this.remove(name); }},
         append(...children) { this.children.push(...children); }, replaceChildren(...children) { this.children = children; }, addEventListener(name, fn) { this[name] = fn; }, scrollTo(options) { this.scrollTop = options.top; } }; }
     const document = {body: {dataset: {}}, documentElement: {}, getElementById(id) { return elements[id] ||= element(); }, createElement: element, createDocumentFragment: element, addEventListener() {}};
     const opener = {closed: false, postMessage() {}};
@@ -81,6 +81,13 @@ test('long baskets cycle through pages and preserve position on payment updates'
     send({...order, items: Array.from({length: 20}, () => order.items[0])});
     assert.equal(list.style['--compact-row-height'], '12px');
     assert.equal(list.style['--compact-font-size'], '9px');
+    const detailed = {...order, items: [{...order.items[0], sku: 'A1', lot_number: 'LOT-7', expiry_date: '31/12/2027'}]};
+    send(detailed);
+    assert.equal(list.children[0].children[0].children[0].children[1].children[1].textContent, 'Expires: 31/12/2027 · Batch: LOT-7');
+    assert.equal(list.classList.values.has('has-details'), true);
+    send({...detailed, show_item_details: false});
+    assert.equal(list.children[0].children[0].children[0].children[1].children.length, 1);
+    assert.equal(list.classList.values.has('has-details'), false);
     handlers.message({origin: 'http://localhost', source: opener, data: {type: 'pos-customer-clear'}});
     assert.equal(timers.at(-1).cancelled, true);
 });
