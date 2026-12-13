@@ -930,6 +930,12 @@ return [
     'contains_media' => 'This note contains media',
     'private_note' => 'This is private note',
     'amount_rounding_method' => 'Amount rounding method',
+    'rounding_increment' => 'Increment :increment',
+    'rounding_nearest_up' => 'Nearest :increment (halfway rounds up)',
+    'rounding_nearest_down' => 'Nearest :increment (halfway rounds down)',
+    'rounding_always_up' => 'Always round up to :increment',
+    'rounding_always_down' => 'Always round down to :increment',
+    'rounding_checkout_help' => 'Applies to the final sale total for all payment methods. For example, nearest 0.10 with halfway down changes 10.15 to 10.10 and 10.16 to 10.20.',
     'round_to_nearest_whole_number' => 'Round to nearest whole number',
     'round_to_nearest_decimal' => 'Round to nearest decimal (multiple of :multiple)',
     'amount_rounding_method_help' => 'Example: <br><b>Round to nearest 

@@ -580,7 +580,7 @@
 						</tr>
 					@endif
 
-					@if( $receipt_details->round_off_amount > 0)
+					@if((float) $receipt_details->round_off_amount != 0)
 						<tr>
 							<th>
 								{!! $receipt_details->round_off_label !!}

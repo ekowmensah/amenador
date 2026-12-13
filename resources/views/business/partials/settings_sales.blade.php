@@ -54,14 +54,20 @@
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('amount_rounding_method', __('lang_v1.amount_rounding_method') . ':') !!} @show_tooltip(__('lang_v1.amount_rounding_method_help'))
-                {!! Form::select('pos_settings[amount_rounding_method]', 
-                [ 
-                    '1' =>  __('lang_v1.round_to_nearest_whole_number'), 
-                    '0.05' =>  __('lang_v1.round_to_nearest_decimal', ['multiple' => 0.05]), 
-                    '0.1' =>  __('lang_v1.round_to_nearest_decimal', ['multiple' => 0.1]),
-                    '0.5' =>  __('lang_v1.round_to_nearest_decimal', ['multiple' => 0.5])
-                ], 
+                @php
+                    $roundingMethods = [];
+                    foreach (['0.01' => '0.01', '0.05' => '0.05', '0.1' => '0.10', '0.25' => '0.25', '0.5' => '0.50', '1' => '1.00', '5' => '5.00', '10' => '10.00'] as $value => $increment) {
+                        $roundingMethods[__('lang_v1.rounding_increment', ['increment' => $increment])] = [
+                            (string) $value => __('lang_v1.rounding_nearest_up', ['increment' => $increment]),
+                            $value.':half_floor' => __('lang_v1.rounding_nearest_down', ['increment' => $increment]),
+                            $value.':ceil' => __('lang_v1.rounding_always_up', ['increment' => $increment]),
+                            $value.':floor' => __('lang_v1.rounding_always_down', ['increment' => $increment]),
+                        ];
+                    }
+                @endphp
+                {!! Form::select('pos_settings[amount_rounding_method]', $roundingMethods,
                 !empty($pos_settings['amount_rounding_method']) ? $pos_settings['amount_rounding_method'] : null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('lang_v1.none')]); !!}
+                <p class="help-block">@lang('lang_v1.rounding_checkout_help')</p>
             </div>
         </div>
 

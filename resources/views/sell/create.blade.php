@@ -727,7 +727,7 @@
 				</table>
 			</div>
 		    <div class="col-md-4 col-md-offset-8">
-		    	@if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] > 0)
+                @if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] !== 'none')
 		    	<small id="round_off"><br>(@lang('lang_v1.round_off'): <span id="round_off_text">0</span>)</small>
 				<br/>
 				<input type="hidden" name="round_off_amount" 
@@ -911,7 +911,7 @@
 @stop
 
 @section('javascript')
-	<script src="{{ asset('js/pos.js?v=' . $asset_v) }}"></script>
+	<script src="{{ asset('js/pos.js?v=' . filemtime(public_path('js/pos.js'))) }}"></script>
 	<script src="{{ asset('js/product.js?v=' . $asset_v) }}"></script>
 	<script src="{{ asset('js/opening_stock.js?v=' . $asset_v) }}"></script>
 

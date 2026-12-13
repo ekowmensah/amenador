@@ -2320,28 +2320,28 @@ function pos_total_row() {
 }
 
 function get_subtotal() {
-    var price_total = 0;
+    var price_total = new Decimal(0);
 
     $('#pos_table tr.product_row').each(function () {
-        price_total = price_total + __read_number($(this).find('input.pos_line_total'));
+        price_total = price_total.plus(__read_number($(this).find('input.pos_line_total')));
     });
 
     //Go through the modifier prices.
     $('input.modifiers_price').each(function () {
         var modifier_price = __read_number($(this));
-        var modifier_quantity = $(this).closest('.product_modifier').find('.modifiers_quantity').val();
-        var modifier_subtotal = modifier_price * modifier_quantity;
-        price_total = price_total + modifier_subtotal;
+        var modifier_quantity = __read_number($(this).closest('.product_modifier').find('.modifiers_quantity'));
+        var modifier_subtotal = new Decimal(modifier_price).times(modifier_quantity);
+        price_total = price_total.plus(modifier_subtotal);
     });
 
-    return price_total;
+    return price_total.toNumber();
 }
 
 function calculate_billing_details(price_total) {
     var discount = pos_discount(price_total);
     if ($('#reward_point_enabled').length) {
         total_customer_reward = $('#rp_redeemed_amount').val();
-        discount = parseFloat(discount) + parseFloat(total_customer_reward);
+        discount = new Decimal(discount).plus(parseFloat(total_customer_reward) || 0).toNumber();
 
         if ($('input[name="is_direct_sale"]').length <= 0) {
             $('span#total_discount').text(__currency_trans_from_en(discount, false));
@@ -2353,19 +2353,19 @@ function calculate_billing_details(price_total) {
     //Add shipping charges.
     var shipping_charges = __read_number($('input#shipping_charges'));
 
-    var additional_expense = 0;
+    var additional_expense = new Decimal(0);
     //calculate additional expenses
     if ($('input#additional_expense_value_1').length > 0) {
-        additional_expense += __read_number($('input#additional_expense_value_1'));
+        additional_expense = additional_expense.plus(__read_number($('input#additional_expense_value_1')));
     }
     if ($('input#additional_expense_value_2').length > 0) {
-        additional_expense += __read_number($('input#additional_expense_value_2'))
+        additional_expense = additional_expense.plus(__read_number($('input#additional_expense_value_2')));
     }
     if ($('input#additional_expense_value_3').length > 0) {
-        additional_expense += __read_number($('input#additional_expense_value_3'))
+        additional_expense = additional_expense.plus(__read_number($('input#additional_expense_value_3')));
     }
     if ($('input#additional_expense_value_4').length > 0) {
-        additional_expense += __read_number($('input#additional_expense_value_4'))
+        additional_expense = additional_expense.plus(__read_number($('input#additional_expense_value_4')));
     }
 
     //Add packaging charge
@@ -2378,10 +2378,10 @@ function calculate_billing_details(price_total) {
         $('#packing_charge_text').text(__currency_trans_from_en(packing_charge, false));
     }
 
-    var total_payable = price_total + order_tax - discount + shipping_charges + packing_charge + additional_expense;
+    var total_payable = new Decimal(price_total).plus(order_tax).minus(discount).plus(shipping_charges).plus(packing_charge).plus(additional_expense);
 
-    var rounding_multiple = $('#amount_rounding_method').val() ? parseFloat($('#amount_rounding_method').val()) : 0;
-    var round_off_data = __round(total_payable, rounding_multiple);
+    var rounding_method = $('#amount_rounding_method').val() || '';
+    var round_off_data = __round(total_payable, rounding_method);
     var total_payable_rounded = round_off_data.number;
 
     var round_off_amount = round_off_data.diff;

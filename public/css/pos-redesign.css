@@ -100,6 +100,7 @@ body.lockscreen #toast-container.toast-top-full-width {
 .clean-pos-menu-item { width:100%; gap:10px; padding:9px 10px; border:0; border-radius:8px; background:transparent; color:#1557b0; font-size:11px; text-align:left; }
 .clean-pos-menu-item i { width:18px; color:#1557b0; text-align:center; }
 .clean-pos-menu-item:hover { background:#f5f8ff; }
+@media (max-width:2000px) { .clean-pos-secondary > span { display:none; } .clean-pos-secondary { width:40px; padding:0; } }
 @media (max-width:1400px) { .clean-pos-register-status { display:none; } .clean-pos-action span { display:none; } .clean-pos-action { width:36px; padding:0; } }
 @media (max-width:560px) { .clean-pos-toolbar { gap:7px; padding:6px 8px; } .clean-pos-location { flex:1 1 100%; } .clean-pos-location-select { width:100% !important; } .clean-pos-actions { flex:1 1 100%; justify-content:flex-start; margin-left:0; } .clean-pos-menu { position:fixed; top:auto; right:8px; width:min(220px, calc(100vw - 16px)); margin-top:8px; } }
 

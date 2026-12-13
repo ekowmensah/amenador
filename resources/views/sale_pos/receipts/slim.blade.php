@@ -604,7 +604,7 @@
 					</div>
 				@endif
 
-				@if( $receipt_details->round_off_amount > 0)
+				@if((float) $receipt_details->round_off_amount != 0)
 					<div class="flex-box">
 						<p class="width-50 text-right">
 							{!! $receipt_details->round_off_label !!} 

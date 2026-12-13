@@ -8,6 +8,7 @@ body.pos-layout-pharmacy, body.pos-layout-supermarket { --pos-primary:var(--reta
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-toolbar .clean-pos-action:hover { background:#ffffff20!important; }
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-toolbar .clean-pos-action i { color:#c6e8da!important; }
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-register-status { color:#e0eee6!important; }
+:is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-location-name { color:#fff!important; }
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-store-icon { background:#ffffff20!important; color:#fff!important; }
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .clean-pos-location-select { background:var(--retail-dark)!important; color:#fff!important; border-color:#ffffff50!important; }
 :is(.pos-layout-pharmacy,.pos-layout-supermarket,.pos-layout-general,.pos-layout-hardware) .pos-v2-panel { background:#fff!important; border-color:var(--retail-border)!important; }

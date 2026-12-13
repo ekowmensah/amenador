@@ -429,20 +429,13 @@ function __getUnitMultiplier(row){
 }
 
 //Rounds a number to the nearest given multiple
-function __round(number, multiple = 0){
-
-    rounded_number = number;
-    if(multiple > 0) {
-        x = new Decimal(number)
-        rounded_number = x.toNearest(multiple);
-    }
-
-    var output = {
-        number: rounded_number,
-        diff: rounded_number - number
-    }
-    
-    return output;
+function __round(number, method = 0){
+    var amount = new Decimal(number);
+    var match = String(method || '').match(/^(0\.01|0\.05|0\.1|0\.25|0\.5|1|5|10)(?::(half_floor|ceil|floor))?$/);
+    if (!match) return {number: amount.toNumber(), diff: 0};
+    var modes = {half_floor: Decimal.ROUND_HALF_FLOOR, ceil: Decimal.ROUND_CEIL, floor: Decimal.ROUND_FLOOR};
+    var rounded = amount.toNearest(match[1], modes[match[2]] === undefined ? Decimal.ROUND_HALF_UP : modes[match[2]]);
+    return {number: rounded.toNumber(), diff: rounded.minus(amount).toNumber()};
 }
 
 //This method removes unwanted get parameter from the data.

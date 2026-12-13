@@ -12,7 +12,7 @@
 					<span class="price_total">0</span></span>
 				</td>
 				
-					@if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] > 0)
+					@if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] !== 'none')
 				<td class="pos-cart-summary-item pos-cart-summary-rounding">
 					<span class="pos-cart-summary-icon"><i class="fas fa-adjust"></i></span>
 					<span class="pos-cart-summary-copy"><b id="round_off">@lang('lang_v1.round_off')</b><span id="round_off_text">0</span></span>								
@@ -100,7 +100,7 @@
 						</span>
 					</td>
 				@endif
-			<!--	@if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] > 0)
+			<!--	@if(!empty($pos_settings['amount_rounding_method']) && $pos_settings['amount_rounding_method'] !== 'none')
 				<td>
 					<b class="tw-text-base md:tw-text-lg tw-font-bold" id="round_off">@lang('lang_v1.round_off'):</b> <span id="round_off_text">0</span>								
 					<input type="hidden" name="round_off_amount" id="round_off_amount" value=0>

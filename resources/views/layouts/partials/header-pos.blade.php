@@ -59,35 +59,35 @@
             <button type="button" id="customer-display-scroll-toggle" class="clean-pos-action" aria-pressed="true" title="Customer display auto-scroll: on" aria-label="Customer display auto-scroll: on">
                 <i class="fas fa-arrows-alt-v" aria-hidden="true"></i><span>Auto-scroll: On</span>
             </button>
-            <button type="button" class="clean-pos-action" data-toggle="modal" data-target="#display-companion-modal" title="Desktop customer display" aria-label="Desktop customer display">
+            <button type="button" class="clean-pos-action clean-pos-secondary" data-toggle="modal" data-target="#display-companion-modal" title="Desktop customer display" aria-label="Desktop customer display">
                 <i class="fas fa-link" aria-hidden="true"></i><span>Display app</span>
             </button>
         @endif
-        <button type="button" class="clean-pos-action hover-q" title="Keyboard shortcuts"
+        <button type="button" class="clean-pos-action clean-pos-secondary hover-q" title="Keyboard shortcuts"
             aria-label="Keyboard shortcuts" data-container="body" data-toggle="popover"
             data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')"
             data-html="true" data-trigger="hover focus">
             <i class="fas fa-keyboard"></i><span>Shortcuts</span>
         </button>
 
-        <a href="{{ $go_back_url }}" class="clean-pos-action" title="{{ __('lang_v1.go_back') }}" aria-label="{{ __('lang_v1.go_back') }}">
+        <a href="{{ $go_back_url }}" class="clean-pos-action clean-pos-secondary" title="{{ __('lang_v1.go_back') }}" aria-label="{{ __('lang_v1.go_back') }}">
             <i class="fas fa-home"></i><span>Home</span>
         </a>
         @can('view_cash_register')
-            <button type="button" id="register_details" class="clean-pos-action btn-modal" title="{{ __('cash_register.register_details') }}" aria-label="{{ __('cash_register.register_details') }}"
+            <button type="button" id="register_details" class="clean-pos-action clean-pos-secondary btn-modal" title="{{ __('cash_register.register_details') }}" aria-label="{{ __('cash_register.register_details') }}"
                 data-container=".register_details_modal"
                 data-href="{{ action([\App\Http\Controllers\CashRegisterController::class, 'getRegisterDetails']) }}">
                 <i class="fas fa-cash-register"></i><span>@lang('cash_register.register_details')</span>
             </button>
         @endcan
         @can('close_cash_register')
-            <button type="button" id="close_register" class="clean-pos-action clean-pos-action-danger btn-modal" title="{{ __('cash_register.close_register') }}" aria-label="{{ __('cash_register.close_register') }}"
+            <button type="button" id="close_register" class="clean-pos-action clean-pos-secondary clean-pos-action-danger btn-modal" title="{{ __('cash_register.close_register') }}" aria-label="{{ __('cash_register.close_register') }}"
                 data-container=".close_register_modal"
                 data-href="{{ action([\App\Http\Controllers\CashRegisterController::class, 'getCloseRegister']) }}">
                 <i class="fas fa-lock"></i><span>@lang('cash_register.close_register')</span>
             </button>
         @endcan
-        <button type="button" id="view_suspended_sales" class="clean-pos-action btn-modal" title="{{ __('lang_v1.view_suspended_sales') }}" aria-label="{{ __('lang_v1.view_suspended_sales') }}"
+        <button type="button" id="view_suspended_sales" class="clean-pos-action clean-pos-secondary btn-modal" title="{{ __('lang_v1.view_suspended_sales') }}" aria-label="{{ __('lang_v1.view_suspended_sales') }}"
             data-container=".view_modal" data-href="{{ $view_suspended_sell_url }}">
             <i class="fas fa-pause-circle"></i><span>@lang('lang_v1.view_suspended_sales')</span>
         </button>
