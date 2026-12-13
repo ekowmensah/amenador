@@ -5,6 +5,25 @@
         if (!button) return;
         var autoOpenSetting = document.getElementById('customer-display-auto-open');
         var autoOpen = !autoOpenSetting || autoOpenSetting.value === '1';
+        var scrollToggle = document.getElementById('customer-display-scroll-toggle');
+        var autoScroll = true;
+        try { autoScroll = localStorage.getItem('pos-customer-display-auto-scroll') !== 'off'; } catch (error) { /* Use the default for this session. */ }
+        function updateScrollToggle() {
+            if (!scrollToggle) return;
+            var label = 'Customer display auto-scroll: ' + (autoScroll ? 'on' : 'off');
+            scrollToggle.setAttribute('aria-pressed', String(autoScroll));
+            scrollToggle.setAttribute('aria-label', label);
+            scrollToggle.title = label;
+            var text = scrollToggle.querySelector('span');
+            if (text) text.textContent = 'Auto-scroll: ' + (autoScroll ? 'On' : 'Off');
+        }
+        updateScrollToggle();
+        if (scrollToggle) scrollToggle.addEventListener('click', function () {
+            autoScroll = !autoScroll;
+            try { localStorage.setItem('pos-customer-display-auto-scroll', autoScroll ? 'on' : 'off'); } catch (error) { /* Keep the choice until this page closes. */ }
+            updateScrollToggle();
+            send();
+        });
         var companionEnabled = false;
         var desktopAutomatic = false;
         try { desktopAutomatic = localStorage.getItem('amenador-display-mode') === 'desktop'; } catch (error) { /* Browser storage may be unavailable. */ }
@@ -131,7 +150,7 @@
             });
             var location = $('#select_location_id option:selected').text().trim() || $('.clean-pos-location-name').text().trim();
             var order = {
-                items: items, location: location,
+                items: items, location: location, currency_symbol: typeof __currency_symbol === 'string' ? __currency_symbol : '',
                 subtotal: money(number('.price_total')),
                 discount: money(number('#total_discount')),
                 tax: money(number('#order_tax')),
@@ -157,6 +176,7 @@
                     change: money(Math.max(0, number('#change_return')))
                 };
             }
+            order = Object.assign({}, order, {auto_scroll: autoScroll});
             lastOrder = order;
             if (display && !display.closed) display.postMessage({type: 'pos-customer-order', order: order}, window.location.origin);
             if (companionEnabled) document.dispatchEvent(new CustomEvent('pos-customer-snapshot', {detail: order}));

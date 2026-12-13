@@ -6,16 +6,54 @@
     var fullscreenAttempted = false;
     var processingShownAt = 0;
     var resultDelay = null;
+    var scrollTimer = null;
+    var previousItems = '';
+    var itemCount = 0;
+    var autoScroll = true;
     var displayParameters = new URLSearchParams(window.location.search);
     var channel = displayParameters.get('channel') || '';
     var locationId = displayParameters.get('location_id') || '';
     var byId = function (id) { return document.getElementById(id); };
+    var orderItems = byId('order-items');
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    function fitOrderItems() {
+        orderItems.classList.remove('is-compact');
+        if (itemCount && orderItems.clientHeight > 0 && orderItems.scrollHeight > orderItems.clientHeight + 1) {
+            var height = Math.max(12, Math.min(42, Math.floor(orderItems.clientHeight / itemCount)));
+            var fontSize = Math.max(9, Math.min(17, Math.floor(height * 0.65)));
+            orderItems.style.setProperty('--compact-row-height', height + 'px');
+            orderItems.style.setProperty('--compact-font-size', fontSize + 'px');
+            orderItems.classList.add('is-compact');
+        }
+    }
+    function scheduleOrderScroll() {
+        clearTimeout(scrollTimer);
+        if (!previousItems || !autoScroll || (reducedMotion && reducedMotion.matches)) return;
+        scrollTimer = setTimeout(function () {
+            var maximum = Math.max(0, orderItems.scrollHeight - orderItems.clientHeight);
+            if (maximum > 1 && orderItems.clientHeight > 0 && !document.hidden) {
+                var next = orderItems.scrollTop >= maximum - 2 ? 0 : Math.min(maximum, orderItems.scrollTop + orderItems.clientHeight * 0.8);
+                if (typeof orderItems.scrollTo === 'function') orderItems.scrollTo({top: next, behavior: 'smooth'});
+                else orderItems.scrollTop = next;
+            }
+            scheduleOrderScroll();
+        }, 5000);
+    }
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (event) {
+        orderItems.addEventListener(event, scheduleOrderScroll, {passive: true});
+    });
+    if (window.ResizeObserver) new window.ResizeObserver(fitOrderItems).observe(orderItems);
+    else window.addEventListener('resize', fitOrderItems);
     function clear() {
         clearTimeout(resultDelay);
+        clearTimeout(scrollTimer);
+        previousItems = '';
+        itemCount = 0;
         processingShownAt = 0;
         byId('order-items').replaceChildren();
         byId('empty-order').hidden = false;
         byId('item-count').textContent = '0 items';
+        byId('order-amount-heading').textContent = 'AMOUNT';
         ['subtotal', 'total'].forEach(function (key) { byId('order-' + key).textContent = '\u2014'; });
         ['discount', 'tax', 'adjustments'].forEach(function (key) { byId(key + '-row').hidden = true; });
         byId('display-payment').hidden = true;
@@ -58,17 +96,36 @@
         if (signature === previous) return;
         previous = signature;
         byId('display-location').textContent = order.location || document.body.dataset.context || '';
+        var itemsSignature = JSON.stringify(order.items);
+        var itemsChanged = itemsSignature !== previousItems;
+        var nextAutoScroll = order.auto_scroll !== false;
+        var scrollSettingChanged = autoScroll !== nextAutoScroll;
+        autoScroll = nextAutoScroll;
+        var symbol = typeof order.currency_symbol === 'string' ? order.currency_symbol.trim() : '';
+        if (!symbol && order.items.length) {
+            var sample = String(order.total || order.items[0].amount || '');
+            var prefix = sample.match(/^[^0-9]*/)[0].replace(/[\s+\-()]/g, '');
+            var suffix = sample.match(/[^0-9]*$/)[0].replace(/[\s+\-()]/g, '');
+            symbol = prefix || suffix;
+        }
+        byId('order-amount-heading').textContent = symbol ? 'AMOUNT (' + symbol + ')' : 'AMOUNT';
+        var oldScrollTop = orderItems.scrollTop;
         var fragment = document.createDocumentFragment();
         order.items.forEach(function (item, index) {
             var row = document.createElement('div'); row.className = 'order-item';
             var name = document.createElement('div');
             var sequence = document.createElement('small'); sequence.textContent = String(index + 1).padStart(2, '0');
-            var label = document.createElement('strong'); label.textContent = item.name;
+            var label = document.createElement('strong'); label.textContent = item.name; label.title = item.name;
             name.append(sequence, label); row.append(name);
-            [item.quantity, item.amount].forEach(function (value) { var cell = document.createElement('span'); cell.textContent = value; row.append(cell); });
+            var quantity = document.createElement('span'); quantity.textContent = item.quantity; row.append(quantity);
+            var amount = document.createElement('span'); amount.className = 'order-item-amount';
+            var formatted = String(item.amount == null ? '' : item.amount);
+            amount.textContent = symbol ? formatted.replace(symbol, '').trim() : formatted;
+            row.append(amount);
             fragment.append(row);
         });
-        byId('order-items').replaceChildren(fragment);
+        orderItems.replaceChildren(fragment);
+        itemCount = order.items.length;
         byId('empty-order').hidden = order.items.length > 0;
         byId('item-count').textContent = order.items.length + (order.items.length === 1 ? ' item' : ' items');
         ['subtotal', 'total', 'discount', 'tax', 'adjustments'].forEach(function (key) { byId('order-' + key).textContent = order[key]; });
@@ -97,7 +154,12 @@
             byId('payment-overlay-amounts').hidden = !complete;
             if (complete) ['entered', 'balance', 'change'].forEach(function (key) { byId('payment-overlay-' + key).textContent = payment[key] || '—'; });
         }
-        byId('order-items').scrollTop = byId('order-items').scrollHeight;
+        fitOrderItems();
+        orderItems.scrollTop = itemsChanged ? orderItems.scrollHeight : oldScrollTop;
+        if (itemsChanged) {
+            previousItems = order.items.length ? itemsSignature : '';
+        }
+        if (itemsChanged || scrollSettingChanged) scheduleOrderScroll();
     }
     async function enterFullscreen(interactive) {
         if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;

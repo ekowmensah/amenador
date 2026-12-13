@@ -52,7 +52,7 @@
 @media (max-width: 520px) { .register-open-intro h1 { font-size: 30px; }.register-open-intro > p { font-size: 11px; }.register-open-form { padding: 16px; }.register-open-field > label { align-items: flex-start; flex-direction: column; gap: 2px; }.register-opening-denominations { grid-template-columns: 1fr; } }
 
 /* Standalone POS header; it does not inherit the legacy header implementation. */
-.clean-pos-toolbar { position:relative; z-index:2147483600; isolation:isolate; display:flex; width:100%; min-height:54px; align-items:center; gap:16px; margin:0; padding:6px 14px; border-bottom:1px solid #eaf2ff; background:#fff; box-shadow:0 3px 14px rgba(23,36,59,.07); }
+.clean-pos-toolbar { position:relative; z-index:2147483600; isolation:isolate; display:flex; flex-wrap:wrap; box-sizing:border-box; width:100%; max-width:100%; min-width:0; min-height:54px; align-items:center; gap:16px; margin:0; padding:6px 14px; border-bottom:1px solid #eaf2ff; background:#fff; box-shadow:0 3px 14px rgba(23,36,59,.07); }
 .clean-pos-toolbar > * { position:relative; z-index:1; }
 
 body.lockscreen .modal-backdrop { z-index:2147483610 !important; }
@@ -81,14 +81,17 @@ body.lockscreen #toast-container.toast-top-full-width {
 .clean-pos-location,.clean-pos-register-status,.clean-pos-actions,.clean-pos-action,.clean-pos-menu-item { display:flex; align-items:center; }
 .clean-pos-location { gap:9px; min-width:0; }
 .clean-pos-store-icon { display:grid; width:36px; height:36px; flex:0 0 36px; place-items:center; border-radius:10px; background:#1557b0; color:#fff; }
-.clean-pos-location-select { width:220px !important; height:34px !important; border-radius:9px !important; }
+.clean-pos-location-select { width:220px !important; max-width:100%; min-width:0; height:34px !important; border-radius:9px !important; }
 .clean-pos-location-name { max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .clean-pos-register-status { gap:7px; color:#1557b0; font-size:12px; white-space:nowrap; }
 .clean-pos-status-dot { width:7px; height:7px; border-radius:50%; background:#8fb3e3; }
 .clean-pos-time { color:#8fb3e3; }
-.clean-pos-actions { min-width:0; gap:4px; margin-left:auto; }
+.clean-pos-actions { min-width:0; max-width:100%; flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end; gap:4px; margin-left:auto; }
+.clean-pos-actions > * { flex-shrink:0; }
 .clean-pos-action { min-height:40px; justify-content:center; gap:7px; padding:7px 11px; border:0; border-radius:9px; background:transparent; color:#1557b0; font-size:12px; font-weight:750; white-space:nowrap; }
 .clean-pos-action i { color:#1557b0; font-size:15px; }
+#customer-display-scroll-toggle::after { content:''; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#32b875; box-shadow:0 0 0 2px #32b87533; }
+#customer-display-scroll-toggle[aria-pressed="false"]::after { background:#e27a55; box-shadow:0 0 0 2px #e27a5533; }
 .clean-pos-action:hover,.clean-pos-action:focus { background:#f5f8ff; color:#1557b0; text-decoration:none; }
 .clean-pos-action-danger i { color:#dc3f3f; }
 .clean-pos-more { position:relative; }
@@ -97,8 +100,8 @@ body.lockscreen #toast-container.toast-top-full-width {
 .clean-pos-menu-item { width:100%; gap:10px; padding:9px 10px; border:0; border-radius:8px; background:transparent; color:#1557b0; font-size:11px; text-align:left; }
 .clean-pos-menu-item i { width:18px; color:#1557b0; text-align:center; }
 .clean-pos-menu-item:hover { background:#f5f8ff; }
-@media (max-width:900px) { .clean-pos-register-status { display:none; } .clean-pos-action span { display:none; } .clean-pos-action { width:36px; padding:0; } }
-@media (max-width:560px) { .clean-pos-toolbar { gap:7px; padding:6px 8px; } .clean-pos-location { flex:1; } .clean-pos-location-select { width:100% !important; } }
+@media (max-width:1400px) { .clean-pos-register-status { display:none; } .clean-pos-action span { display:none; } .clean-pos-action { width:36px; padding:0; } }
+@media (max-width:560px) { .clean-pos-toolbar { gap:7px; padding:6px 8px; } .clean-pos-location { flex:1 1 100%; } .clean-pos-location-select { width:100% !important; } .clean-pos-actions { flex:1 1 100%; justify-content:flex-start; margin-left:0; } .clean-pos-menu { position:fixed; top:auto; right:8px; width:min(220px, calc(100vw - 16px)); margin-top:8px; } }
 
 body.lockscreen {
     background: var(--pos-bg) !important;

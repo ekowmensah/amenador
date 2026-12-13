@@ -22,8 +22,8 @@
         </aside>
         <section class="order-panel">
             <div class="order-heading"><div><span class="eyebrow">{{ $display_preset['order_eyebrow'] }}</span><h2>{{ $display_preset['order'] }}</h2></div><span id="item-count">0 items</span></div>
-            <div class="order-columns"><span>ITEM</span><span>QTY</span><span>AMOUNT</span></div>
-            <div class="order-scroll" id="order-items"></div>
+            <div class="order-columns"><span>ITEM</span><span>QTY</span><span id="order-amount-heading">AMOUNT</span></div>
+            <div class="order-scroll" id="order-items" tabindex="0" role="region" aria-label="Order items; scroll to see the full list"></div>
             <div id="empty-order" class="empty-order"><span aria-hidden="true">&#x2727;</span><h3>{{ $display_preset['empty'] }}</h3><p>{{ $display_preset['hint'] }}</p></div>
             <div class="order-totals">
                 <div><span>Subtotal</span><strong id="order-subtotal">&mdash;</strong></div>

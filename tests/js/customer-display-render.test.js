@@ -7,7 +7,7 @@ const path = require('node:path');
 test('display keeps processing visible for two seconds after receiving it', () => {
     let now = 10000;
     const timers = [], handlers = {}, elements = {};
-    function element() { return { textContent: '', hidden: false, dataset: {}, append() { }, replaceChildren() { }, addEventListener() { } }; }
+    function element() { return { textContent: '', hidden: false, dataset: {}, style: {setProperty() {}}, classList: {add() {}, remove() {}}, append() { }, replaceChildren() { }, addEventListener() { } }; }
     const document = {
         body: { dataset: {} }, documentElement: {}, getElementById(id) { return elements[id] ||= element(); },
         createElement: element, createDocumentFragment: element, addEventListener() { }
@@ -40,4 +40,47 @@ test('display keeps processing visible for two seconds after receiving it', () =
     assert.equal(elements['payment-overlay-amounts'].hidden, false);
     send({ ...order, payment: { ...order.payment, state: 'failed' } });
     assert.equal(elements['payment-status-overlay'].hidden, true);
+});
+
+test('long baskets cycle through pages and preserve position on payment updates', () => {
+    const handlers = {}, elements = {}, timers = [];
+    function element() { return { textContent: '', children: [], hidden: false, dataset: {}, scrollTop: 0, scrollHeight: 0, clientHeight: 0, style: {setProperty(name, value) { this[name] = value; }}, classList: {values: new Set(), add(name) { this.values.add(name); }, remove(name) { this.values.delete(name); }},
+        append(...children) { this.children.push(...children); }, replaceChildren(...children) { this.children = children; }, addEventListener(name, fn) { this[name] = fn; }, scrollTo(options) { this.scrollTop = options.top; } }; }
+    const document = {body: {dataset: {}}, documentElement: {}, getElementById(id) { return elements[id] ||= element(); }, createElement: element, createDocumentFragment: element, addEventListener() {}};
+    const opener = {closed: false, postMessage() {}};
+    const window = {location: {search: '', origin: 'http://localhost'}, opener, addEventListener(name, fn) { handlers[name] = fn; }, setInterval() {}};
+    const context = {window, document, URLSearchParams, Date, setTimeout(fn, delay) { const timer = {fn, delay}; timers.push(timer); return timer; }, clearTimeout(timer) { if (timer) timer.cancelled = true; }};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/js/customer-display.js'), 'utf8'), context);
+    const list = elements['order-items']; list.scrollHeight = 1000; list.clientHeight = 200;
+    const order = {items: [{name: 'One', quantity: '1', amount: '₵ 5.00'}], currency_symbol: '₵', subtotal: '5', total: '5'};
+    const send = value => handlers.message({origin: 'http://localhost', source: opener, data: {type: 'pos-customer-order', order: value}});
+    send(order);
+    const amount = list.children[0].children[0].children[2];
+    assert.equal(elements['order-amount-heading'].textContent, 'AMOUNT (₵)');
+    assert.equal(amount.textContent, '5.00');
+    send({...order, items: [{name: 'One', quantity: '1', amount: '-5.00 ₵'}]});
+    assert.equal(list.children[0].children[0].children[2].textContent, '-5.00');
+    send(order);
+    assert.equal(list.classList.values.has('is-compact'), true);
+    assert.equal(list.style['--compact-row-height'], '42px');
+    list.scrollTop = 800; // Browsers clamp the initial scroll to the maximum.
+    let timer = timers.at(-1); assert.equal(timer.delay, 5000); timer.fn();
+    assert.equal(list.scrollTop, 0);
+    timer = timers.at(-1); timer.fn(); assert.equal(list.scrollTop, 160);
+    send({...order, payment: {state: 'pending'}});
+    assert.equal(list.scrollTop, 160);
+    send({...order, auto_scroll: false});
+    assert.equal(timers.at(-1).cancelled, true);
+    send({...order, auto_scroll: true});
+    const oldTimer = timers.at(-1); list.wheel();
+    assert.equal(oldTimer.cancelled, true);
+    assert.equal(timers.at(-1).delay, 5000);
+    send({...order, items: Array.from({length: 10}, () => order.items[0])});
+    assert.equal(list.style['--compact-row-height'], '20px');
+    assert.equal(list.style['--compact-font-size'], '13px');
+    send({...order, items: Array.from({length: 20}, () => order.items[0])});
+    assert.equal(list.style['--compact-row-height'], '12px');
+    assert.equal(list.style['--compact-font-size'], '9px');
+    handlers.message({origin: 'http://localhost', source: opener, data: {type: 'pos-customer-clear'}});
+    assert.equal(timers.at(-1).cancelled, true);
 });

@@ -134,11 +134,13 @@ class CustomerDisplayCompanionTest extends TestCase
         $this->login();
         $pair = $this->companion->pair($this->companion->code(1, 1, $this->register), 'Screen');
         $order = $this->order();
+        $order['auto_scroll'] = false;
+        $order['currency_symbol'] = '₵';
         $order['payment'] = ['state' => 'pending', 'entered' => '10.00', 'balance' => '2.50', 'change' => '0.00'];
         $payload = ['register' => $this->register, 'owner' => str_repeat('c', 64), 'active' => true, 'order' => $order];
         $this->postJson('/_display-test/publish', $payload)->assertNoContent();
         $this->getJson('/api/customer-display-companion/state', ['Authorization' => 'Bearer '.$pair['token']])
-            ->assertOk()->assertJsonPath('order.payment.state', 'pending')->assertJsonPath('order.payment.balance', '2.50');
+            ->assertOk()->assertJsonPath('order.payment.state', 'pending')->assertJsonPath('order.payment.balance', '2.50')->assertJsonPath('order.auto_scroll', false)->assertJsonPath('order.currency_symbol', '₵');
 
         $payload['order']['payment']['state'] = 'processing';
         $this->postJson('/_display-test/publish', $payload)->assertNoContent();
