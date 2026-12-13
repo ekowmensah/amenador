@@ -11,6 +11,7 @@ Route::middleware('web')->group(function () {
     Route::get('/storefront-assets/{file}', [StoreController::class, 'asset'])->name('storefront.asset');
     Route::get('/shop', [StoreController::class, 'home'])->name('storefront.home');
     Route::get('/shop/{store}', [StoreController::class, 'index'])->middleware('throttle:120,1')->name('storefront.index');
+    Route::post('/shop/{store}/location', [StoreController::class, 'selectLocation'])->middleware('throttle:120,1')->name('storefront.location');
     Route::get('/shop/{store}/track', [TrackingController::class, 'index'])->name('storefront.track');
     Route::post('/shop/{store}/track', [TrackingController::class, 'lookup'])->middleware('throttle:10,1')->name('storefront.track.lookup');
     Route::get('/shop/{store}/track/status', [TrackingController::class, 'status'])->middleware('throttle:30,1')->name('storefront.track.status');

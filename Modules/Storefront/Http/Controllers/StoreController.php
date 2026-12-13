@@ -34,17 +34,41 @@ class StoreController extends Controller
 
     public function ensureOpen(StoreSetting $store): void
     {
-        abort_unless($store->enabled && $store->business && $store->location
-            && $store->location->business_id == $store->business_id && $store->location->is_active, 404);
+        abort_unless($store->enabled && $store->business, 404);
+        $locations = $store->availableLocations();
+        abort_if($locations->isEmpty(), 404);
+        $selectedId = session('storefront.location.'.$store->id);
+        $location = $locations->firstWhere('id', $selectedId) ?: $locations->firstWhere('id', $store->location_id) ?: $locations->first();
+        if ($selectedId && (int) $selectedId !== (int) $location->id) {
+            session()->forget(['storefront.cart.'.$store->id, 'storefront.checkout.'.$store->id, 'storefront.quote.'.$store->id]);
+            session()->flash('storefront_error', 'Your previous location is unavailable. Please review the available items.');
+        }
+        session()->put('storefront.location.'.$store->id, (int) $location->id);
+        $store->location_id = $location->id;
+        $store->setRelation('location', $location);
+    }
+
+    public function selectLocation(Request $request, StoreSetting $store)
+    {
+        $this->ensureOpen($store);
+        $data = $request->validate(['location_id' => 'required|integer']);
+        abort_unless($store->availableLocations()->contains('id', (int) $data['location_id']), 422);
+        if ((int) $store->location_id !== (int) $data['location_id']) {
+            $request->session()->forget(['storefront.cart.'.$store->id, 'storefront.checkout.'.$store->id, 'storefront.quote.'.$store->id]);
+            $request->session()->flash('storefront_error', 'Location changed. Your previous cart was cleared; please add items available at this location.');
+        }
+        $request->session()->put('storefront.location.'.$store->id, (int) $data['location_id']);
+        return redirect()->route('storefront.index', $store);
     }
 
     public function index(StoreSetting $store, Catalog $catalog)
     {
         $this->ensureOpen($store);
         $products = $catalog->products($store);
+        $locations = $store->availableLocations();
         $categories = $products->filter(function ($product) { return $product['category_id']; })
             ->unique('category_id')->map(function ($product) { return ['id' => $product['category_id'], 'name' => $product['category']]; })->values();
-        return response()->view('storefront::index', compact('store', 'products', 'categories', 'catalog'))->header('Cache-Control', 'no-store, private');
+        return response()->view('storefront::index', compact('store', 'products', 'categories', 'catalog', 'locations'))->header('Cache-Control', 'no-store, private');
     }
 
     public function cart(Request $request, StoreSetting $store, Catalog $catalog)

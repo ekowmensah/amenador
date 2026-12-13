@@ -18,6 +18,16 @@
     <main class="pcp-layout">
         <section class="pcp-catalog" aria-label="Product collection">
             <div class="pcp-intro"><div><span class="pcp-eyebrow">{{ $pagePreset['eyebrow'] }}</span><h1>Welcome to {{ $store->name }}.</h1><p>{{ $pagePreset['caption'] }}</p></div></div>
+            @if($locations->count() > 1)
+                <form method="post" action="{{ route('storefront.location', $store) }}" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 20px">
+                    @csrf
+                    <label for="store-location" style="display:grid;gap:6px;font-weight:600">Shop from location
+                        <select id="store-location" name="location_id" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px">@foreach($locations as $location)<option value="{{ $location->id }}" @selected($location->id == $store->location_id)>{{ $location->name }}{{ $location->city ? ' - '.$location->city : '' }}</option>@endforeach</select>
+                    </label>
+                    <button type="submit" class="pcp-hero-button">Change location</button>
+                    <small>Changing location clears your cart.</small>
+                </form>
+            @endif
             @if(session('storefront_error'))<div class="pcp-noscript" role="alert">{{ session('storefront_error') }}</div>@endif
             <section class="pcp-hero" aria-labelledby="pcp-hero-title"><div class="pcp-hero-copy"><span class="pcp-hero-label"><span></span> {{ $pagePreset['eyebrow'] }}</span><h2 id="pcp-hero-title">{{ $pagePreset['title'] }}<br>{{ $pagePreset['emphasis'] }}</h2><p>{{ $pagePreset['description'] }}</p><a class="pcp-hero-button" href="#pcp-menu">{{ $pagePreset['primary'] }} {!! $bag !!}</a></div><div class="pcp-hero-art"><div class="pcp-orbit pcp-orbit-one" aria-hidden="true"></div><div class="pcp-orbit pcp-orbit-two" aria-hidden="true"></div><img src="{{ $storefrontArt }}" alt="{{ $pagePreset['alt'] }}" fetchpriority="high"></div></section>
             <div class="pcp-benefits"><span>✓ Shop directly with us</span><span>{!! $bag !!} Pickup{{ $store->deliveryAvailable() ? ' & delivery' : ' at our store' }}</span><span>✓ Easy checkout</span></div>

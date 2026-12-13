@@ -78,6 +78,7 @@ class StorefrontTest extends TestCase
         (require __DIR__.'/../Database/Migrations/2026_11_24_100000_create_storefront_tables.php')->up();
         (require __DIR__.'/../Database/Migrations/2026_11_24_110000_add_storefront_tracking_codes.php')->up();
         (require __DIR__.'/../Database/Migrations/2026_11_24_130000_track_deleted_storefront_sales.php')->up();
+        (require __DIR__.'/../Database/Migrations/2026_12_13_100000_create_storefront_locations.php')->up();
         DB::table('currencies')->insert(['id' => 1, 'code' => 'GHS', 'symbol' => 'GHS']);
         $business = Business::create(['name' => 'Test shop', 'currency_id' => 1]);
         $location = BusinessLocation::create(['business_id' => $business->id, 'name' => 'Store', 'is_active' => 1]);
@@ -100,6 +101,47 @@ class StorefrontTest extends TestCase
         return array_merge(['checkout_key' => (string) Str::uuid(), 'payment_method' => 'paystack', 'fulfilment' => 'pickup', 'name' => 'Customer', 'email' => 'customer@example.invalid', 'phone' => '0240000000'], $overrides);
     }
 
+    public function test_location_switch_uses_selected_stock_and_clears_cart(): void
+    {
+        $second = BusinessLocation::create(['business_id' => $this->store->business_id, 'name' => 'Second branch', 'is_active' => 1]);
+        $this->store->locations()->sync([$this->store->location_id, $second->id]);
+        DB::table('product_locations')->insert(['product_id' => $this->variation->product_id, 'location_id' => $second->id]);
+        DB::table('variation_location_details')->insert(['variation_id' => $this->variation->id, 'location_id' => $second->id, 'qty_available' => 2]);
+        $request = \Illuminate\Http\Request::create('/shop/test-shop/location', 'POST', ['location_id' => $second->id]);
+        $request->setLaravelSession(app('session.store'));
+        $request->session()->put('storefront.cart.'.$this->store->id, [$this->variation->id => 4]);
+        $request->session()->put('storefront.checkout.'.$this->store->id, 'old-key');
+        $controller = new \Modules\Storefront\Http\Controllers\StoreController();
+        $controller->selectLocation($request, $this->store);
+        $this->assertSame([], $request->session()->get('storefront.cart.'.$this->store->id, []));
+        $this->assertNull($request->session()->get('storefront.checkout.'.$this->store->id));
+        $fresh = $this->store->fresh();
+        $controller->ensureOpen($fresh);
+        $this->assertEquals($second->id, $fresh->location_id);
+        $this->assertCount(1, app(Catalog::class)->quote($fresh, [$this->variation->id => 2])['items']);
+        try {
+            app(Catalog::class)->quote($fresh, [$this->variation->id => 3]);
+            $this->fail('Stock must be checked against the selected branch.');
+        } catch (ValidationException $expected) {
+            $this->assertArrayHasKey('cart', $expected->errors());
+        }
+        $second->update(['is_active' => false]);
+        $request->session()->put('storefront.cart.'.$this->store->id, [$this->variation->id => 1]);
+        $fresh = $this->store->fresh();
+        $controller->ensureOpen($fresh);
+        $this->assertEquals($this->store->location_id, $fresh->location_id);
+        $this->assertSame([], $request->session()->get('storefront.cart.'.$this->store->id, []));
+    }
+
+    public function test_unselected_or_other_business_location_cannot_be_selected(): void
+    {
+        $other = BusinessLocation::create(['business_id' => 999, 'name' => 'Other business', 'is_active' => 1]);
+        $request = \Illuminate\Http\Request::create('/shop/test-shop/location', 'POST', ['location_id' => $other->id]);
+        $request->setLaravelSession(app('session.store'));
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new \Modules\Storefront\Http\Controllers\StoreController())->selectLocation($request, $this->store);
+    }
+
     public function test_storefront_uses_each_business_public_layout_and_matching_preset(): void
     {
         session(['business.common_settings' => ['public_layout' => 'hardware']]);
@@ -110,7 +152,7 @@ class StorefrontTest extends TestCase
             $appearance = app(\Modules\Storefront\Services\PublicAppearance::class)->data($this->store);
             $this->assertSame($layout, $appearance['pageLayout']);
             $this->assertSame(config('public_page_layouts.'.$layout), $appearance['pagePreset']);
-            $html = view('storefront::index', ['store' => $this->store, 'products' => collect(), 'categories' => [], 'catalog' => app(Catalog::class)])->render();
+            $html = view('storefront::index', ['store' => $this->store, 'products' => collect(), 'categories' => [], 'catalog' => app(Catalog::class), 'locations' => $this->store->availableLocations()])->render();
             $this->assertStringContainsString('data-public-layout="'.$layout.'"', $html);
             $this->assertStringContainsString(e($appearance['pagePreset']['title']), $html);
             $this->assertStringContainsString('appearance.css', $html);
@@ -448,7 +490,7 @@ class StorefrontTest extends TestCase
         $store = $installer->install(1);
         $this->assertFalse($store->fresh()->enabled);
         $this->assertTrue(Schema::hasColumn('storefront_orders', 'tracking_code'));
-        $this->assertSame(4, DB::table('migrations')->count());
+        $this->assertSame(5, DB::table('migrations')->count());
         $store->update(['name' => 'Preserved shop name', 'enabled' => true, 'enable_paystack' => true]);
         $this->store = $store;
         $order = $this->order();
@@ -457,7 +499,7 @@ class StorefrontTest extends TestCase
         $this->assertSame('Preserved shop name', $again->name);
         $this->assertTrue($again->enabled);
         $this->assertNotNull($order->fresh());
-        $this->assertSame(4, DB::table('migrations')->count());
+        $this->assertSame(5, DB::table('migrations')->count());
         $this->assertSame(config('storefront.module_version'), DB::table('system')->where('key', 'storefront_version')->value('value'));
         $user = Mockery::mock(\App\User::class)->makePartial();
         $user->shouldReceive('can')->with('superadmin')->andReturn(true);

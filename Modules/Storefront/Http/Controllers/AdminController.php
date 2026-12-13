@@ -34,7 +34,8 @@ class AdminController extends Controller
         $store = $this->store();
         $locations = BusinessLocation::where('business_id', $store->business_id)->where('is_active', 1)->get();
         $configured = $gateway->available($store);
-        return view('storefront::settings', compact('store', 'locations', 'configured'));
+        $selectedLocations = $store->availableLocations()->pluck('id')->all();
+        return view('storefront::settings', compact('store', 'locations', 'configured', 'selectedLocations'));
     }
 
     public function save(Request $request)
@@ -43,14 +44,22 @@ class AdminController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('storefront_settings')->ignore($store->id)],
-            'location_id' => ['required', Rule::exists('business_locations', 'id')->where('business_id', $store->business_id)->where('is_active', 1)],
+            'location_ids' => 'required|array|min:1',
+            'location_ids.*' => ['required', 'integer', 'distinct', Rule::exists('business_locations', 'id')->where('business_id', $store->business_id)->where('is_active', 1)->whereNull('deleted_at')],
             'delivery_fee' => 'nullable|numeric|min:0|max:1000000',
             'delivery_area' => 'nullable|string|max:190',
             'payment_account_id' => ['nullable', Rule::exists('accounts', 'id')->where('business_id', $store->business_id)->whereNull('deleted_at')],
         ]);
         foreach (['enabled', 'allow_cash', 'enable_paystack', 'delivery_enabled'] as $field) { $data[$field] = $request->boolean($field); }
         if ($data['delivery_enabled'] && ! isset($data['delivery_fee'])) { return back()->withInput()->withErrors(['delivery_fee' => 'Enter a delivery charge in the system currency. Use 0 for free delivery.']); }
-        $store->update($data);
+        if (! Schema::hasTable('storefront_locations')) { return back()->withInput()->withErrors(['location_ids' => 'Update the Storefront module before selecting locations.']); }
+        $locationIds = $data['location_ids'];
+        unset($data['location_ids']);
+        $data['location_id'] = in_array($store->location_id, $locationIds) ? $store->location_id : $locationIds[0];
+        \DB::transaction(function () use ($store, $data, $locationIds) {
+            $store->update($data);
+            $store->locations()->sync($locationIds);
+        });
         return back()->with('status', ['success' => 1, 'msg' => 'Storefront settings saved.']);
     }
 
