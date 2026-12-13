@@ -51,7 +51,7 @@ class CustomerDisplayCompanionController extends Controller
         $scope = $this->register($request);
         $data = $request->validate([
             'owner' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/'],
-            'active' => 'required|boolean', 'order' => 'required|array',
+            'active' => 'required|boolean', 'order' => 'required|array:items,location,subtotal,total,discount,tax,adjustments,has_discount,has_tax,has_adjustments,payment',
             'order.items' => 'present|array|max:250',
             'order.items.*.name' => 'required|string|max:500',
             'order.items.*.quantity' => 'required|string|max:80',
@@ -62,6 +62,13 @@ class CustomerDisplayCompanionController extends Controller
             'order.adjustments' => 'required|string|max:80',
             'order.has_discount' => 'required|boolean', 'order.has_tax' => 'required|boolean',
             'order.has_adjustments' => 'required|boolean',
+            'order.payment' => 'sometimes|array:state,entered,balance,change,fully_paid,receipt',
+            'order.payment.state' => 'required_with:order.payment|in:pending,processing,complete,failed,unconfirmed',
+            'order.payment.entered' => 'required_with:order.payment|string|max:80',
+            'order.payment.balance' => 'required_with:order.payment|string|max:80',
+            'order.payment.change' => 'required_with:order.payment|string|max:80',
+            'order.payment.fully_paid' => 'required_if:order.payment.state,complete|boolean',
+            'order.payment.receipt' => 'sometimes|boolean',
         ]);
         $companion->publish(...array_merge($scope, [$data['order'], (bool) $data['active'], $data['owner']]));
 

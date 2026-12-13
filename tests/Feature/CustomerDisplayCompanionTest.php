@@ -128,4 +128,31 @@ class CustomerDisplayCompanionTest extends TestCase
         DB::table('users')->where('id', 1)->delete();
         $this->getJson('/api/customer-display-companion/state', ['Authorization' => 'Bearer '.$pair['token']])->assertUnauthorized();
     }
+
+    public function test_payment_summary_is_shared_with_the_paired_display_and_private_fields_are_rejected(): void
+    {
+        $this->login();
+        $pair = $this->companion->pair($this->companion->code(1, 1, $this->register), 'Screen');
+        $order = $this->order();
+        $order['payment'] = ['state' => 'pending', 'entered' => '10.00', 'balance' => '2.50', 'change' => '0.00'];
+        $payload = ['register' => $this->register, 'owner' => str_repeat('c', 64), 'active' => true, 'order' => $order];
+        $this->postJson('/_display-test/publish', $payload)->assertNoContent();
+        $this->getJson('/api/customer-display-companion/state', ['Authorization' => 'Bearer '.$pair['token']])
+            ->assertOk()->assertJsonPath('order.payment.state', 'pending')->assertJsonPath('order.payment.balance', '2.50');
+
+        $payload['order']['payment']['state'] = 'processing';
+        $this->postJson('/_display-test/publish', $payload)->assertNoContent();
+        $this->getJson('/api/customer-display-companion/state', ['Authorization' => 'Bearer '.$pair['token']])
+            ->assertJsonPath('order.payment.state', 'processing');
+
+        $payload['order']['payment']['state'] = 'complete';
+        $payload['order']['payment']['fully_paid'] = false;
+        $payload['order']['payment']['receipt'] = true;
+        $this->postJson('/_display-test/publish', $payload)->assertNoContent();
+        $this->getJson('/api/customer-display-companion/state', ['Authorization' => 'Bearer '.$pair['token']])
+            ->assertJsonPath('order.payment.fully_paid', false)->assertJsonPath('order.payment.receipt', true);
+
+        $payload['order']['payment']['card_number'] = '1234';
+        $this->postJson('/_display-test/publish', $payload)->assertUnprocessable();
+    }
 }

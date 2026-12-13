@@ -1,17 +1,17 @@
-<div class="modal fade" tabindex="-1" role="dialog" id="modal_payment">
+<div class="modal fade" tabindex="-1" role="dialog" id="modal_payment" aria-labelledby="pos-payment-title">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content pos-payment-modal-content">
             <div class="modal-header sticky-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('messages.close') }}"><span
                         aria-hidden="true">&times;</span></button>
                 <div class="pos-payment-modal-title">
                     <span><i class="fas fa-wallet"></i></span>
-                    <div><h4 class="modal-title">@lang('lang_v1.payment')</h4><small>Review payment and complete this sale</small></div>
+                    <div><h4 class="modal-title" id="pos-payment-title">@lang('lang_v1.payment')</h4><small>Review the amounts and complete the sale</small></div>
                 </div>
             </div>
             <div class="modal-body">
                 <div class="row pos-payment-layout">
-                    <div class="col-md-12 mb-12">
+                    <div class="col-md-12 mb-12 pos-payment-advance">
                         <strong>@lang('lang_v1.advance_balance'):</strong> <span id="advance_balance_text"></span>
                         {!! Form::hidden('advance_balance', null, [
                             'id' => 'advance_balance',
@@ -21,13 +21,14 @@
                     </div>
                    
                
-                    <div class="col-md-8">
+                    <div class="col-md-8 pos-payment-methods-column">
+                        <div class="pos-payment-section-heading"><div><h5>@lang('lang_v1.payment_method')</h5><p>Enter an amount for each payment method.</p></div></div>
                         <div class="row">
                             <div id="payment_rows_div">
                                 @php
                                     $pos_settings = !empty(session()->get('business.pos_settings')) ? json_decode(session()->get('business.pos_settings'), true) : [];
                                     $show_in_pos = '';
-                                    if ($pos_settings['enable_cash_denomination_on'] == 'all_screens' || $pos_settings['enable_cash_denomination_on'] == 'pos_screen') {
+                                    if (in_array($pos_settings['enable_cash_denomination_on'] ?? '', ['all_screens', 'pos_screen'])) {
                                         $show_in_pos = true;
                                     }
                                 @endphp
@@ -53,11 +54,10 @@
                         </div>
                         <div class="row">
                             <div class="col-md-12">
-                                <button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm tw-w-full"
-                                    id="add-payment-row">@lang('sale.add_payment_row')</button>
+                                <button type="button" class="pos-payment-add-row"
+                                    id="add-payment-row"><i class="fas fa-plus" aria-hidden="true"></i> @lang('sale.add_payment_row')</button>
                             </div>
                         </div>
-                        <br>
                         <div class="row @if ($change_return['amount'] == 0) hide @endif payment_row"
                             id="change_return_payment_data">
                             <div class="col-md-12">
@@ -113,6 +113,7 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="pos-payment-section-heading pos-payment-notes-heading"><div><h5>@lang('sale.sell_note') / @lang('sale.staff_note')</h5></div></div>
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -141,7 +142,8 @@
 
                         <div class="box box-solid pos-payment-summary">
                             <div class="box-body">
-                                <div class="col-md-12 pos-payment-stat">
+                                <div class="pos-payment-summary-heading"><i class="fas fa-receipt" aria-hidden="true"></i><span>@lang('lang_v1.payment')</span></div>
+                                <div class="col-md-12 pos-payment-stat pos-payment-stat-items">
                                     <strong>
                                         @lang('lang_v1.total_items'):
                                     </strong>
@@ -158,7 +160,7 @@
                                     <span class="lead text-bold total_payable_span">0</span>
                                 </div>
 
-                                <div class="col-md-12 pos-payment-stat">
+                                <div class="col-md-12 pos-payment-stat pos-payment-stat-paying">
                                     <hr>
                                     <strong>
                                         @lang('lang_v1.total_paying'):
@@ -331,7 +333,7 @@
     border-top: 1px solid #ddd;
     box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
 }
-.modal-body {
+#card_details_modal .modal-body {
     overflow-y: auto;
     max-height: calc(100vh - 200px); /* Adjust height as necessary */
     padding-bottom: 60px; /* Adjust this to ensure content does not overlap the footer */

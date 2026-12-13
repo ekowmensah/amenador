@@ -16,6 +16,13 @@
         var display = null;
         var screenDetails = null;
         var shuttingDown = false;
+        var paymentVisible = false;
+        var completedOrder = null;
+        var completionSawEmpty = false;
+        var completionTimer = null;
+        var resultTimer = null;
+        var processingStarted = 0;
+        var lastOrder = null;
         var channel;
         try {
             channel = sessionStorage.getItem('pos_customer_display_channel');
@@ -27,6 +34,27 @@
             channel = Date.now().toString(36) + Math.random().toString(36).slice(2);
         }
         var windowName = 'customer-display-' + channel;
+        var resultKey = 'pos_customer_display_result_' + channel;
+        function clearResult() {
+            clearTimeout(resultTimer);
+            clearTimeout(completionTimer);
+            completedOrder = null;
+            processingStarted = 0;
+            try { sessionStorage.removeItem(resultKey); } catch (error) { /* Storage is optional. */ }
+        }
+        function scheduleExpiry(delay) {
+            clearTimeout(completionTimer);
+            completionTimer = setTimeout(function () { clearResult(); send(); }, delay);
+        }
+        try {
+            var savedResult = JSON.parse(sessionStorage.getItem(resultKey) || 'null');
+            if (savedResult && savedResult.expires > Date.now() && savedResult.order && savedResult.order.payment && savedResult.order.payment.state === 'complete') {
+                completedOrder = savedResult.order;
+                scheduleExpiry(savedResult.expires - Date.now());
+            } else {
+                sessionStorage.removeItem(resultKey);
+            }
+        } catch (error) { /* Continue without restoring a previous result. */ }
         function displayUrl() {
             var url = new URL(button.dataset.url, window.location.href);
             var locationId = document.getElementById('location_id');
@@ -89,7 +117,7 @@
         }
         function money(value) { return __currency_trans_from_en(value, true); }
         function send() {
-            if ((!display || display.closed) && !companionEnabled) return;
+            if ((!display || display.closed) && !companionEnabled) { lastOrder = null; return; }
             var items = [];
             $('#pos_table tbody tr.product_row').each(function () {
                 var row = $(this);
@@ -113,6 +141,23 @@
                 total: items.length ? money(number('#final_total_input')) : money(0),
                 adjustments: money(items.length ? number('#final_total_input') - number('.price_total') + number('#total_discount') - number('#order_tax') : 0)
             };
+            if (completedOrder) {
+                if (!items.length) completionSawEmpty = true;
+                if (completionSawEmpty && items.length) {
+                    clearResult();
+                } else {
+                    order = completedOrder;
+                }
+            }
+            if (!completedOrder && paymentVisible && items.length) {
+                order.payment = {
+                    state: 'pending',
+                    entered: money(number('#total_paying_input')),
+                    balance: money(Math.max(0, number('#in_balance_due'))),
+                    change: money(Math.max(0, number('#change_return')))
+                };
+            }
+            lastOrder = order;
             if (display && !display.closed) display.postMessage({type: 'pos-customer-order', order: order}, window.location.origin);
             if (companionEnabled) document.dispatchEvent(new CustomEvent('pos-customer-snapshot', {detail: order}));
         }
@@ -134,6 +179,49 @@
             }
         });
         $(document).on('invoice_total_calculated', function () { setTimeout(send, 0); });
+        $('#modal_payment').on('show.bs.modal', function () {
+            if (!completedOrder || completedOrder.payment.state !== 'processing') clearResult();
+            paymentVisible = true;
+            setTimeout(send, 0);
+        }).on('hide.bs.modal', function () {
+            paymentVisible = false;
+            setTimeout(send, 0);
+        });
+        $(document).on('input change', '#modal_payment .payment-amount', function () { setTimeout(send, 0); });
+        document.addEventListener('pos-customer-payment-processing', function (event) {
+            clearResult();
+            send();
+            if (!lastOrder || !lastOrder.items.length) return;
+            var credit = !!(event.detail && event.detail.credit);
+            var entered = credit ? 0 : number('#total_paying_input');
+            var total = number('#final_total_input');
+            var payment = credit ? {entered: money(0), balance: money(Math.max(0, total)), change: money(0)} :
+                (lastOrder.payment || {entered: money(entered), balance: money(Math.max(0, number('#in_balance_due'))), change: money(Math.max(0, number('#change_return')))});
+            completedOrder = Object.assign({}, lastOrder, {payment: Object.assign({}, payment, {
+                state: 'processing', fully_paid: !credit && total - entered <= 0.005
+            })});
+            processingStarted = Date.now();
+            completionSawEmpty = false;
+            send();
+        });
+        function showResult(state, detail) {
+            if (!completedOrder || completedOrder.payment.state !== 'processing') return;
+            var result = Object.assign({}, completedOrder, {payment: Object.assign({}, completedOrder.payment, {
+                state: state, receipt: !!(detail && detail.receipt)
+            })});
+            var delay = Math.max(0, 2000 - (Date.now() - processingStarted));
+            clearTimeout(resultTimer);
+            resultTimer = setTimeout(function () {
+                completedOrder = result;
+                if (state === 'complete') {
+                    try { sessionStorage.setItem(resultKey, JSON.stringify({order: result, expires: Date.now() + 10000})); } catch (error) { /* Storage is optional. */ }
+                }
+                send();
+                scheduleExpiry(10000);
+            }, delay);
+        }
+        document.addEventListener('pos-customer-payment-complete', function (event) { showResult('complete', event.detail); });
+        document.addEventListener('pos-customer-payment-failed', function (event) { showResult(event.detail && event.detail.confirmed ? 'failed' : 'unconfirmed', event.detail); });
         $(document).on('input change', '#pos_table input, #final_total_input', function () { setTimeout(send, 0); });
         var orderRows = document.querySelector('#pos_table tbody');
         if (orderRows) new MutationObserver(function () { setTimeout(send, 0); }).observe(orderRows, {childList: true});

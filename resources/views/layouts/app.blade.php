@@ -63,6 +63,7 @@
     @endif
     @if ($pos_layout)
         <link rel="stylesheet" href="{{ asset('css/pos-checkout-controls.css?v=' . filemtime(public_path('css/pos-checkout-controls.css'))) }}">
+        <link rel="stylesheet" href="{{ asset('css/pos-payment-modal.css?v=' . filemtime(public_path('css/pos-payment-modal.css'))) }}">
     @endif
 
 </head>

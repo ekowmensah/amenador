@@ -1221,6 +1221,10 @@ $(document).ready(function () {
                 var data = $(form).serialize();
                 data = data + '&status=final';
                 var url = $(form).attr('action');
+                var displaySuspended = $('#is_suspend').val() == '1';
+                var displayCredit = $('#is_credit_sale').val() == '1';
+                var displayStartedAt = Date.now();
+                if (!displaySuspended) document.dispatchEvent(new CustomEvent('pos-customer-payment-processing', {detail: {credit: displayCredit}}));
                 $.ajax({
                     method: 'POST',
                     url: url,
@@ -1228,6 +1232,13 @@ $(document).ready(function () {
                     dataType: 'json',
                     success: function (result) {
                         if (result.success == 1) {
+                            var printReceipt = !!(result.receipt && result.receipt.is_enabled &&
+                                (result.receipt.print_type === 'printer' || result.receipt.html_content));
+                            if (!displaySuspended) {
+                                document.dispatchEvent(new CustomEvent('pos-customer-payment-complete', {
+                                    detail: {credit: displayCredit, receipt: printReceipt}
+                                }));
+                            }
                             if (result.whatsapp_link) {
                                 window.open(result.whatsapp_link);
                             }
@@ -1237,16 +1248,19 @@ $(document).ready(function () {
                             reset_pos_form();
 
                             //Check if enabled or not
-                            if (result.receipt.is_enabled) {
-                                pos_print(result.receipt);
+                            if (printReceipt) {
+                                // Give the customer display a moment to receive the update before a print dialog blocks the browser.
+                                setTimeout(function () { pos_print(result.receipt); }, Math.max(500, 2500 - (Date.now() - displayStartedAt)));
                             }
                         } else {
+                            if (!displaySuspended) document.dispatchEvent(new CustomEvent('pos-customer-payment-failed', {detail: {confirmed: true}}));
                             toastr.error(result.msg);
                         }
 
                         enable_pos_form_actions();
                     },
                     error: function (xhr) {
+                        if (!displaySuspended) document.dispatchEvent(new CustomEvent('pos-customer-payment-failed', {detail: {confirmed: false}}));
                         pos_handle_ajax_error(xhr);
                     },
                 });

@@ -1,13 +1,13 @@
 <div class="col-md-12">
     <div class="box box-solid payment_row bg-lightgray">
-        @if ($removable)
-            <div class="box-header">
+            <div class="box-header pos-payment-row-header">
+                <strong><i class="fas fa-wallet" aria-hidden="true"></i> @lang('lang_v1.payment') {{ $row_index + 1 }}</strong>
+                @if ($removable)
                 <div class="box-tools pull-right">
-                    <button type="button" class="btn btn-box-tool remove_payment_row"><i
-                            class="fa fa-times fa-2x"></i></button>
+                    <button type="button" class="btn btn-box-tool remove_payment_row" aria-label="{{ __('messages.delete') }}"><i class="fa fa-times" aria-hidden="true"></i></button>
                 </div>
+                @endif
             </div>
-        @endif
 
         @if (!empty($payment_line['id']))
             {!! Form::hidden("payment[$row_index][payment_id]", $payment_line['id']) !!}
@@ -16,7 +16,7 @@
         @php
             $pos_settings = !empty(session()->get('business.pos_settings')) ? json_decode(session()->get('business.pos_settings'), true) : [];
             $show_in_pos = '';
-            if ($pos_settings['enable_cash_denomination_on'] == 'all_screens' || $pos_settings['enable_cash_denomination_on'] == 'pos_screen') {
+            if (in_array($pos_settings['enable_cash_denomination_on'] ?? '', ['all_screens', 'pos_screen'])) {
                 $show_in_pos = true;
             }
         @endphp

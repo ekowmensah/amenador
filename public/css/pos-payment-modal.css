@@ -1,0 +1,80 @@
+#modal_payment .modal-dialog { width: min(1060px, calc(100% - 32px)); max-width: none; margin: 24px auto; }
+#modal_payment .pos-payment-modal-content { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; border: 1px solid #dfe7ed !important; border-radius: 18px; background: #fff; box-shadow: 0 24px 75px rgba(20, 35, 55, .24) !important; }
+#modal_payment .modal-header.sticky-header { position: static; display: flex; flex: 0 0 auto; align-items: center; flex-direction: row-reverse; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #e7edf2 !important; background: #fff !important; box-shadow: none; }
+#modal_payment .modal-header .close { display: grid; flex: 0 0 36px; width: 36px; height: 36px; margin: 0; place-items: center; border: 1px solid #dce5eb; border-radius: 9px; background: #fff; color: #425467; font-size: 24px; font-weight: 400; opacity: 1; text-shadow: none; }
+#modal_payment .modal-header .close:hover { background: #f3f6f8; }
+#modal_payment .pos-payment-modal-title { flex: 1; min-width: 0; }
+#modal_payment .pos-payment-modal-title > span { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: var(--pos-primary-soft, #edf4f7); color: var(--pos-primary-dark, #244657); }
+#modal_payment .pos-payment-modal-title h4 { color: #192d42; font-size: 19px; font-weight: 700; }
+#modal_payment .pos-payment-modal-title small { color: #687b8c; font-size: 12px; }
+#modal_payment .modal-body { flex: 1 1 auto; min-height: 0; max-height: none; padding: 20px 22px; overflow-y: auto; background: #f6f8fa; overscroll-behavior: contain; }
+#modal_payment .pos-payment-layout { display: flex; flex-wrap: wrap; margin: 0 -8px; }
+#modal_payment .pos-payment-layout > .pos-payment-advance { flex: 0 0 100%; margin: 0 0 14px; padding: 0 8px; color: #586b7c; font-size: 12px; }
+#modal_payment .pos-payment-advance strong { color: #344b5d; }
+#modal_payment .pos-payment-layout > .pos-payment-methods-column { flex: 0 0 66.6667%; min-width: 0; padding: 0 8px; }
+#modal_payment .pos-payment-summary-column { position: sticky; top: 0; z-index: 1; flex: 0 0 33.3333%; min-width: 0; padding: 0 8px; align-self: flex-start; }
+#modal_payment .pos-payment-section-heading { margin: 0 0 10px; }
+#modal_payment .pos-payment-section-heading h5 { margin: 0; color: #20374a; font-size: 14px; font-weight: 700; }
+#modal_payment .pos-payment-section-heading p { margin: 4px 0 0; color: #718191; font-size: 12px; }
+#modal_payment #payment_rows_div > .col-md-12 { float: none; width: 100%; }
+#modal_payment #payment_rows_div .payment_row, #modal_payment #change_return_payment_data .box.payment_row { margin-bottom: 10px; overflow: visible; border: 1px solid #dfe7ed; border-radius: 12px; background: #fff !important; box-shadow: 0 2px 7px rgba(24, 46, 66, .04); }
+#modal_payment .pos-payment-row-header { display: flex; min-height: 44px; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #edf1f4; color: #344d5e; font-size: 12px; }
+#modal_payment .pos-payment-row-header strong { display: inline-flex; align-items: center; gap: 8px; }
+#modal_payment .pos-payment-row-header strong i { color: var(--pos-primary, #26737d); }
+#modal_payment .pos-payment-row-header .box-tools { position: static; float: none !important; }
+#modal_payment .remove_payment_row { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid #f1d5d5; border-radius: 7px; background: #fff8f8; color: #a43636; font-size: 14px; }
+#modal_payment .remove_payment_row:hover { background: #ffeded; }
+#modal_payment .payment_row .box-body { padding: 14px; }
+#modal_payment .form-group { margin-bottom: 12px; }
+#modal_payment label { margin-bottom: 5px; color: #415668; font-size: 12px; font-weight: 650; }
+#modal_payment .form-control, #modal_payment .select2-selection--single { min-height: 40px; border-color: #cfdae3; border-radius: 7px; background: #fff; color: #22394d; font-size: 14px; box-shadow: none; }
+#modal_payment .input-group .input-group-addon { border-color: #cfdae3; background: #f4f7f9; color: #668093; }
+#modal_payment .input-group .form-control { border-radius: 0 7px 7px 0; }
+#modal_payment .form-control:focus, #modal_payment .select2-container--focus .select2-selection { border-color: var(--pos-primary, #47818b); box-shadow: 0 0 0 2px rgba(67, 125, 136, .14); }
+#modal_payment textarea.form-control { min-height: 68px; resize: vertical; }
+#modal_payment .pos-payment-add-row { display: inline-flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px dashed #a8bdc7; border-radius: 9px; background: #fff; color: #275365; font-size: 12px; font-weight: 700; }
+#modal_payment .pos-payment-add-row:hover { border-color: #6d929d; background: #f0f7f8; }
+#modal_payment .pos-payment-notes-heading { margin-top: 18px; }
+#modal_payment #change_return_payment_data { margin-top: 12px; }
+#modal_payment .pos-payment-summary { margin: 0; overflow: hidden; border: 1px solid #dfe7ed !important; border-radius: 13px; background: #fff; box-shadow: 0 3px 12px rgba(24, 46, 66, .05) !important; }
+#modal_payment .pos-payment-summary .box-body { padding: 0 15px; }
+#modal_payment .pos-payment-summary-heading { display: flex; align-items: center; gap: 8px; padding: 14px 3px; border-bottom: 1px solid #e8eef2; color: #344d5e; font-size: 13px; font-weight: 700; }
+#modal_payment .pos-payment-summary-heading i { color: var(--pos-primary, #26737d); }
+#modal_payment .pos-payment-stat { display: flex; float: none; width: 100%; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 3px; border-bottom: 1px solid #edf1f4; }
+#modal_payment .pos-payment-stat:last-child { border: 0; }
+#modal_payment .pos-payment-stat br, #modal_payment .pos-payment-stat hr { display: none; }
+#modal_payment .pos-payment-stat strong { margin: 0; color: #5a6d7c; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#modal_payment .pos-payment-stat .lead, #modal_payment .pos-payment-stat-balance .lead { margin: 0; color: #20384c !important; font-size: 15px; font-weight: 700; text-align: right; }
+#modal_payment .pos-payment-stat-total .lead { color: var(--pos-primary-dark, #164e57) !important; font-size: 21px; }
+#modal_payment .pos-payment-stat-paying .lead { color: #177246 !important; }
+#modal_payment .pos-payment-stat-change .lead { color: #b3492e !important; }
+#modal_payment .pos-payment-stat-balance .lead { color: #215ca0 !important; }
+#modal_payment .pos-payment-modal-footer { position: static; display: flex; flex: 0 0 auto; align-items: center; gap: 15px; padding: 14px 22px; border-top: 1px solid #e7edf2; background: #fff; }
+#modal_payment .pos-payment-footer-copy { flex: 1; color: var(--pos-primary-dark, #285769); }
+#modal_payment .pos-payment-footer-copy strong { color: #334b5d; font-size: 12px; }
+#modal_payment .pos-payment-footer-copy small { color: #748696; font-size: 11px; }
+#modal_payment .pos-payment-footer-actions { display: flex; gap: 8px; }
+#modal_payment .pos-payment-footer-actions button { min-height: 44px; border-radius: 9px; font-size: 13px; }
+#modal_payment .pos-payment-footer-actions .pos-payment-close { border: 1px solid #d7e1e8; background: #fff !important; color: #354d5e !important; }
+#modal_payment .pos-payment-footer-actions #pos-save { min-width: 180px; border: 1px solid var(--pos-primary-dark, #164e57); background: var(--pos-primary-dark, #164e57) !important; color: #fff !important; box-shadow: none !important; }
+#modal_payment :is(button, input, select, textarea):focus-visible { outline: 2px solid #548e9c; outline-offset: 2px; }
+@media (max-width: 767px) {
+    #modal_payment .modal-dialog { width: 100%; min-height: 0; margin: 0; }
+    #modal_payment .pos-payment-modal-content { min-height: 100dvh; max-height: 100dvh; border: 0 !important; border-radius: 0; }
+    #modal_payment .modal-header.sticky-header { padding: 12px 14px; }
+    #modal_payment .modal-body { padding: 14px; }
+    #modal_payment .pos-payment-layout { display: flex; flex-direction: column; }
+    #modal_payment .pos-payment-layout > .pos-payment-advance { order: 1; margin-bottom: 10px; }
+    #modal_payment .pos-payment-summary-column { position: sticky; top: 0; z-index: 20; order: 2; width: 100%; flex: 0 0 auto; margin-bottom: 12px; padding-bottom: 8px; background: #f6f8fa; }
+    #modal_payment .pos-payment-layout > .pos-payment-methods-column { order: 3; width: 100%; }
+    #modal_payment .pos-payment-summary .box-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; padding: 5px 10px; }
+    #modal_payment .pos-payment-summary-heading { display: none; }
+    #modal_payment .pos-payment-stat, #modal_payment .pos-payment-stat-balance { display: flex; grid-column: auto; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 2px; border-radius: 0; background: transparent; }
+    #modal_payment .pos-payment-stat strong { font-size: 11px; }
+    #modal_payment .pos-payment-stat .lead { max-width: 100%; overflow: visible; overflow-wrap: anywhere; font-size: 15px; text-align: left; white-space: normal; }
+    #modal_payment .pos-payment-stat-total .lead { font-size: 18px; }
+    #modal_payment .pos-payment-modal-footer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #modal_payment .pos-payment-footer-copy { display: none; }
+    #modal_payment .pos-payment-footer-actions { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+    #modal_payment .pos-payment-footer-actions button, #modal_payment .pos-payment-footer-actions #pos-save { min-width: 0; min-height: 46px; padding: 0 8px; }
+}

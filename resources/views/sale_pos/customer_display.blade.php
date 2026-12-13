@@ -32,6 +32,26 @@
                 <div id="adjustments-row" hidden><span>Charges &amp; rounding</span><strong id="order-adjustments"></strong></div>
                 <div class="grand-total"><div><span>Total to pay</span><small>{{ $display_preset['check'] }}</small></div><strong id="order-total">&mdash;</strong></div>
             </div>
+            <section id="display-payment" class="display-payment" aria-live="polite" hidden>
+                <div class="display-payment-heading"><strong id="display-payment-status">Payment in progress</strong><span id="display-payment-note">Amounts entered, awaiting confirmation</span></div>
+                <div class="display-payment-values">
+                    <div class="display-payment-entered"><span id="display-payment-entered-label">Amount entered</span><strong id="display-payment-entered"></strong></div>
+                    <div class="display-payment-balance"><span>Balance remaining</span><strong id="display-payment-balance"></strong></div>
+                    <div class="display-payment-change"><span>Change due</span><strong id="display-payment-change"></strong></div>
+                </div>
+            </section>
+            <div id="payment-status-overlay" class="payment-status-overlay" aria-hidden="true" hidden>
+                <div class="payment-status-card">
+                    <span class="payment-status-icon"><span class="payment-status-spinner"></span><span class="payment-status-check">&#10003;</span></span>
+                    <strong id="payment-overlay-title"></strong>
+                    <p id="payment-overlay-note"></p>
+                    <div id="payment-overlay-amounts" class="payment-overlay-amounts" hidden>
+                        <div><span>Amount paid</span><strong id="payment-overlay-entered"></strong></div>
+                        <div><span>Balance remaining</span><strong id="payment-overlay-balance"></strong></div>
+                        <div><span>Change due</span><strong id="payment-overlay-change"></strong></div>
+                    </div>
+                </div>
+            </div>
             <footer class="order-footer"><span>{{ $display_preset['footer'] }}</span><span>{{ $display_preset['closing'] }}</span></footer>
         </section>
     </main>
