@@ -54,6 +54,11 @@
               @endif
 
               <div class="col-md-12">
+                <div class="checkbox"><label>
+                  {!! Form::checkbox('permissions[]', 'live_dashboard.view', false, ['class' => 'input-icheck']); !!} View Live Sales Dashboard
+                </label></div>
+              </div>
+              <div class="col-md-12">
                 <div class="checkbox">
                   <label>
                     {!! Form::checkbox('permissions[]', 'view_export_buttons', false, 

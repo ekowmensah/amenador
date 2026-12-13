@@ -30,6 +30,7 @@ use App\Http\Controllers\InvoiceSchemeController;
 use App\Http\Controllers\LabelsController;
 use App\Http\Controllers\LedgerDiscountController;
 use App\Http\Controllers\LocationSettingsController;
+use App\Http\Controllers\LiveDashboardController;
 use App\Http\Controllers\ManageUserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationTemplateController;
@@ -117,6 +118,8 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/sign-in-as-user/{id}', [ManageUserController::class, 'signInAsUser'])->name('sign-in-as-user');
 
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+    Route::get('/live-dashboard', [LiveDashboardController::class, 'index'])->name('live-dashboard.index');
+    Route::get('/live-dashboard/data', [LiveDashboardController::class, 'data'])->name('live-dashboard.data');
     Route::get('/pos/customer-display', [SellPosController::class, 'customerDisplay'])->name('pos.customer-display');
     Route::prefix('pos/display-companion')->name('pos.display-companion.')->group(function () {
         Route::post('status', [\App\Http\Controllers\CustomerDisplayCompanionController::class, 'status'])->name('status');

@@ -47,6 +47,13 @@ class AdminSidebarMenu
             <path d="M10 12h4v4h-4z" />
           </svg>', 'active' => request()->segment(1) == 'home'])->order(5);
 
+            if (auth()->user()->can('live_dashboard.view')) {
+                $menu->url(route('live-dashboard.index'), 'Live Sales Dashboard', [
+                    'icon' => '<svg aria-hidden="true" class="tw-size-5 tw-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-4 3 3 5-6"/><path d="M16 8h3v3"/></svg>',
+                    'active' => request()->segment(1) == 'live-dashboard',
+                ])->order(6);
+            }
+
             //User management dropdown
             if (auth()->user()->can('user.view') || auth()->user()->can('user.create') || auth()->user()->can('roles.view')) {
                 $menu->dropdown(
