@@ -10,6 +10,26 @@ use Tests\TestCase;
 
 class ModuleInstallationTest extends TestCase
 {
+    public function test_module_list_accepts_manifest_versions_and_installed_version_details(): void
+    {
+        $template = str_replace("@extends('layouts.app')", '', file_get_contents(resource_path('views/install/modules/index.blade.php')));
+        $html = \Illuminate\Support\Facades\Blade::render($template."\n@yield('content')", [
+            'modules' => [
+                'Pharmacy' => ['name' => 'Pharmacy', 'description' => 'Pharmacy features', 'version' => '1.0.0',
+                    'is_installed' => false, 'is_enabled' => true, 'install_link' => '/pharmacy/install'],
+                'Storefront' => ['name' => 'Storefront', 'description' => 'Customer shop',
+                    'version' => ['installed_version' => '2.3.4', 'is_update_available' => false],
+                    'is_installed' => true, 'uninstall_link' => '/storefront/uninstall'],
+            ],
+            'is_demo' => false, 'mods' => serialize([]),
+        ]);
+
+        $this->assertStringContainsString('Pharmacy features', $html);
+        $this->assertStringContainsString('/pharmacy/install', $html);
+        $this->assertStringContainsString('2.3.4', $html);
+        $this->assertStringNotContainsString('1.0.0', $html);
+    }
+
     public function test_disabled_module_installation_form_renders_with_the_resource_route_parameter(): void
     {
         $template = str_replace("@extends('layouts.app')", '', file_get_contents(resource_path('views/install/modules/index.blade.php')));

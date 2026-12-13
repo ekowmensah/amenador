@@ -125,4 +125,24 @@ class ModulePackageTest extends TestCase
         $this->assertSame('{"ExistingModule":true}', file_get_contents($seed));
         $this->assertSame(['ExistingModule' => true, 'Storefront' => true], json_decode(file_get_contents($runtime), true));
     }
+
+    public function test_built_pharmacy_zip_installs_into_a_clean_module_directory(): void
+    {
+        ob_start(); require base_path('Modules/Pharmacy/build.php'); ob_end_clean();
+        $archive = storage_path('app/module-packages/Pharmacy-1.0.0.zip');
+        $seed = $this->directory.'/seed.json'; $runtime = $this->directory.'/runtime.json';
+        file_put_contents($seed, '{"ExistingModule":true}');
+        config(['modules.paths.modules' => $this->directory.'/Modules', 'modules.activators.file.statuses-file' => $seed,
+            'modules.runtime_statuses_file' => $runtime, 'modules.cache.enabled' => false]);
+        app()->instance(\Nwidart\Modules\Contracts\ActivatorInterface::class, new StorageActivator($this->app));
+        app()->instance('modules', new \Nwidart\Modules\Laravel\LaravelFileRepository($this->app, $this->directory.'/Modules'));
+        $files = Mockery::mock(\Illuminate\Filesystem\Filesystem::class)->makePartial();
+        $files->shouldReceive('delete')->with(app()->getCachedRoutesPath())->once()->andReturn(true);
+        app()->instance('files', $files);
+        $this->assertSame('Pharmacy', app(ModuleArchiveInstaller::class)->install($archive));
+        foreach (['module.json', 'Services/Installer.php', 'Http/Controllers/DispensingController.php', 'Resources/views/sale.blade.php'] as $file)
+            $this->assertFileExists($this->directory.'/Modules/Pharmacy/'.$file);
+        $this->assertFileDoesNotExist($this->directory.'/Modules/Pharmacy/build.php');
+        $this->assertSame(['ExistingModule' => true, 'Pharmacy' => true], json_decode(file_get_contents($runtime), true));
+    }
 }

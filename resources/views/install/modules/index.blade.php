@@ -149,11 +149,14 @@
 
                     <td>
                         {{$module['description']}} <br/>
-                        @isset($module['version'])
-                            <small class="label bg-gray">@lang('lang_v1.version') {{$module['version']['installed_version']}}</small>
-                        @endisset
+                        @php
+                            $versionInfo = is_array($module['version'] ?? null) ? $module['version'] : [];
+                        @endphp
+                        @if(!empty($versionInfo['installed_version']))
+                            <small class="label bg-gray">@lang('lang_v1.version') {{$versionInfo['installed_version']}}</small>
+                        @endif
 
-                        @if(!empty($module['version']) && $module['version']['is_update_available'])
+                        @if(!empty($versionInfo['is_update_available']))
                             <div class="alert alert-warning mt-5">
                                 <i class="fas fa-sync"></i> @lang('lang_v1.module_new_version', ['module' => $module['name'], 'link' => $module['update_link']]) 
                             </div>

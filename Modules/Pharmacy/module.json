@@ -1,0 +1,1 @@
+{"name":"Pharmacy","alias":"pharmacy","version":"1.0.0","description":"Private prescription records and dispensing directions for POS sales.","keywords":["pharmacy","prescription","dispensing"],"priority":0,"active":1,"providers":["Modules\\Pharmacy\\Providers\\PharmacyServiceProvider"],"aliases":{},"files":[],"requires":[]}
