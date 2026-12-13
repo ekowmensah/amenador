@@ -46,6 +46,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .order-item { padding: 14px 0; border-bottom: 1px solid #e5dacb; font-size: 17px; }
 .order-item > div { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .order-item-copy { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 3px; }
+.order-item-copy > strong { text-transform: uppercase; }
 .order-item-meta { display: block; min-width: 0; overflow: hidden; color: var(--display-muted, #806a51); font-size: 12px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .order-scroll.is-compact .order-item-copy { gap: 1px; }
 .order-scroll.is-compact .order-item-meta { font-size: max(9px, calc(var(--compact-font-size, 13px) - 1px)); line-height: 1; }
